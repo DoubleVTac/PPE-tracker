@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PPE Tracker</title>
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PPE Tracker">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b1f33">
+<meta name="robots" content="noindex">
+<style>
+:root{--navy:#0b1f33;--navy2:#153a5b;--blue:#1e6fa8;--sky:#e8f3fb;--ink:#17212b;--muted:#667684;--line:#d9e2e8;--bg:#f4f7f9;--card:#fff;--green:#207a53;--red:#b33a3a;--amber:#a96a00;--shadow:0 8px 28px rgba(11,31,51,.08)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink);background:var(--bg)}button,input,select,textarea{font:inherit}button{cursor:pointer}
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;background:linear-gradient(180deg,var(--navy),#102b44);color:#fff;padding:24px 16px;overflow:auto;display:flex;flex-direction:column}
+.brand{padding:0 12px 20px;border-bottom:1px solid rgba(255,255,255,.13)}.brand-mark{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,#f6c344,#f08c2e);display:grid;place-items:center;color:#14283a;font-weight:900;margin-bottom:12px}.brand h1{font-size:18px;line-height:1.25;margin:0}.brand p{font-size:12px;color:#bad0e1;margin:7px 0 0}.brand p.build-label{font-weight:700;color:#fff;opacity:.9;margin-top:4px}
+.nav{display:grid;gap:5px;margin-top:18px}.nav button{border:0;background:transparent;color:#dce9f3;text-align:left;padding:11px 12px;border-radius:8px;display:flex;align-items:center;gap:10px}.nav button:hover,.nav button.active{background:rgba(255,255,255,.12);color:#fff}.nav button.signout-nav{background:#f6c344;color:#14283a;font-weight:800;margin-bottom:6px}.nav button.signout-nav:hover,.nav button.signout-nav.active{background:#ffd666;color:#14283a}.nav .icon{width:20px;text-align:center}.nav .count{margin-left:auto;background:#b33a3a;color:#fff;border-radius:999px;font-size:11px;font-weight:800;padding:1px 7px}
+.sidebar-actions{margin-top:24px;border-top:1px solid rgba(255,255,255,.13);padding:18px 10px 0;display:grid;gap:8px}.sidebar-actions button{border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;border-radius:7px;padding:9px}.sidebar-actions button:hover{background:rgba(255,255,255,.08)}
+.main{min-width:0}.topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:5}.topbar h2{margin:0;font-size:20px}.topbar .meta{font-size:12px;color:var(--muted);text-align:right}
+.content{padding:26px 30px 50px;max-width:1600px;margin:auto}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:20px}.page-head h3{font-size:26px;margin:0 0 6px}.page-head p{margin:0;color:var(--muted);max-width:860px}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:9px 13px;font-weight:600}.btn:hover{border-color:#aab9c4}.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}.btn.primary:hover{background:#185d8d}.btn.primary:disabled{background:#9db7c9;border-color:#9db7c9;cursor:not-allowed}.btn.danger{color:var(--red)}.btn.small{padding:5px 9px;font-size:12px}.btn.big{padding:13px 22px;font-size:16px}.btn.yellow{background:#f6c344;border-color:#e0ac2a;color:#14283a;font-weight:800}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(160px,1fr));gap:14px;margin-bottom:20px}.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:var(--shadow);text-align:left;color:inherit}.kpi:hover{border-color:#aab9c4}.kpi .label{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}.kpi .value{font-size:31px;font-weight:800;margin-top:7px}.kpi .hint{font-size:12px;color:var(--muted);margin-top:4px}.kpi.alert .value{color:var(--red)}.kpi.warn .value{color:var(--amber)}
+.grid-2{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}.grid-2+.grid-2{margin-top:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}.card-head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px}.card-head h4{margin:0;font-size:16px}.card-body{padding:18px}
+.table-wrap{overflow:auto;max-height:68vh;border:1px solid var(--line);border-radius:10px;background:#fff}.card .table-wrap{border:0;border-radius:0}
+.data-table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}.data-table th,.data-table td{padding:9px 10px;border-bottom:1px solid #e8edf0;text-align:left;white-space:nowrap}.data-table td.wrap{white-space:normal}.data-table th{position:sticky;top:0;background:#eef4f8;color:#29465c;font-size:11px;text-transform:uppercase;letter-spacing:.04em;z-index:2}.data-table tbody tr:hover{background:#f8fbfd}.data-table .num{text-align:right;font-variant-numeric:tabular-nums}.data-table tr.voided td{color:#98a5ae;text-decoration:line-through}.data-table tr.voided td.keep{text-decoration:none}
+.data-table input.cell-input{width:90px;border:1px solid var(--line);border-radius:6px;padding:6px 8px;text-align:right}.data-table input.cell-input:focus{outline:2px solid #acd1ea;border-color:#6aa9d2}.data-table input.cell-input.changed{background:#fff7d6;border-color:#e0ac2a}
+.link{border:0;background:none;padding:0;color:var(--blue);font-weight:600;text-align:left}.link:hover{text-decoration:underline}
+.filters{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:14px}.field{display:grid;gap:5px}.field label{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:8px;background:#fff;padding:9px 10px;min-width:170px}.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid #acd1ea;border-color:#6aa9d2}.field.grow{flex:1}.field.grow input{width:100%}
+.check{display:flex;gap:7px;align-items:center;font-size:13px;color:#3c5365;padding-bottom:9px}
+.notice{border-left:4px solid #4f91bf;background:#eaf5fc;padding:12px 14px;border-radius:7px;color:#2f536d;font-size:13px;margin:0 0 14px}.notice.warn{border-color:#d99b28;background:#fff7e6;color:#6f4c10}.notice.bad{border-color:var(--red);background:#fdecec;color:#7a1f1f}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;background:#edf3f6;font-size:11px;font-weight:700;color:#36556b}.badge.ok{background:#e7f5ec;color:#155c39}.badge.low{background:#fff1d6;color:#7d5100}.badge.out{background:#fde2e2;color:#8f2020}.badge.neg{background:#8f2020;color:#fff}.badge.off{background:#eef0f2;color:#7b8790}.badge.t-issue{background:#e8f3fb;color:#1e5f8f}.badge.t-return{background:#efe8fb;color:#55339a}.badge.t-receive{background:#e7f5ec;color:#155c39}.badge.t-count{background:#fff1d6;color:#7d5100}.badge.t-seed{background:#eef0f2;color:#45535e}
+.empty{padding:30px;text-align:center;color:var(--muted)}.muted{color:var(--muted)}.small{font-size:12px}.statusbar{font-size:12px;color:var(--muted);padding:8px 2px}
+.bar-row{display:grid;grid-template-columns:minmax(150px,1fr) 2fr 44px;gap:10px;align-items:center;padding:6px 0;font-size:13px}.bar{height:10px;border-radius:5px;background:#eef4f8;overflow:hidden}.bar span{display:block;height:100%;background:var(--blue);border-radius:5px}
+.list-row{display:flex;justify-content:space-between;gap:12px;padding:10px 18px;border-bottom:1px solid #edf1f3;font-size:13px}.list-row:last-child{border-bottom:0}.list-row strong{font-weight:700}
+/* Sign out page */
+.so-grid{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:18px;align-items:start}
+.step-num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-size:13px;font-weight:800;margin-right:8px}
+.mode-switch{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}.mode-switch button{border:0;background:#fff;padding:9px 16px;font-weight:700;color:#3c5365}.mode-switch button.on{background:var(--navy);color:#fff}
+.search-big{width:100%;border:2px solid var(--line);border-radius:10px;padding:12px 14px;font-size:16px}.search-big:focus{outline:none;border-color:#6aa9d2;box-shadow:0 0 0 3px #d7ebf7}
+.person-results{max-height:280px;overflow:auto;margin-top:10px;border:1px solid var(--line);border-radius:10px}.person-results button{display:flex;justify-content:space-between;width:100%;border:0;border-bottom:1px solid #edf1f3;background:#fff;text-align:left;padding:10px 12px}.person-results button:hover,.person-results button.hl{background:#eaf5fc}.person-results small{color:var(--muted)}
+.chosen{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#eaf5fc;border:2px solid #6aa9d2;border-radius:10px;padding:12px 14px}.chosen strong{font-size:18px;display:block}.chosen span{font-size:13px;color:#3c5365}
+.recent{margin-top:14px}.recent h5{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}.recent-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px dashed #e3e9ed}
+.cat-chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}.cat-chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:#3c5365}.cat-chips button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:12px;max-height:calc(100vh - 330px);min-height:300px;overflow:auto;padding:2px}
+.product{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}.product h6{margin:0 0 8px;font-size:14px}.product h6 small{color:var(--muted);font-weight:600;margin-left:4px}
+.sizes{display:flex;gap:6px;flex-wrap:wrap}.size-btn{border:1px solid #b9c9d5;background:#f7fafc;border-radius:8px;padding:6px 10px;min-width:52px;text-align:center;font-weight:700;color:var(--ink);line-height:1.15}.size-btn small{display:block;font-size:10px;font-weight:600;color:var(--muted)}.size-btn:hover{background:#eaf5fc;border-color:#6aa9d2}.size-btn.low small{color:var(--amber)}.size-btn.out{border-style:dashed;color:#8a96a0;background:#fff}.size-btn.out small{color:var(--red)}.size-btn.in-cart{background:#1e6fa8;border-color:#1e6fa8;color:#fff}.size-btn.in-cart small{color:#d7ebf7}
+.so-left{display:grid;gap:18px;position:sticky;top:90px}.cart .so-actions .field,.cart .so-actions .field input{width:100%}.cart .so-actions .btn.big{width:100%}.cart-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #edf1f3}.cart-row .name{flex:1;font-weight:600}.cart-row .name small{display:block;font-weight:400;color:var(--muted)}.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden}.qty button{border:0;background:#f1f5f8;width:32px;height:32px;font-weight:800}.qty input{width:48px;border:0;text-align:center;height:32px}.cart-empty{color:var(--muted);font-size:14px;padding:10px 0}
+.so-actions{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--navy);color:#fff;border-radius:10px;padding:13px 18px;display:flex;gap:16px;align-items:center;box-shadow:0 14px 40px rgba(11,31,51,.35);z-index:50;font-size:14px;max-width:calc(100vw - 30px)}.toast button{border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:7px;padding:6px 12px;font-weight:700}.toast.bad{background:#7a1f1f}
+.mobile-menu{display:none}#lockScreen[hidden]{display:none!important}#lockScreen input::placeholder{letter-spacing:normal;font-size:16px}.cart-jump{display:none;position:fixed;right:16px;bottom:18px;z-index:30;background:var(--blue);color:#fff;border:0;border-radius:999px;padding:14px 20px;font-weight:800;font-size:16px;box-shadow:0 10px 30px rgba(11,31,51,.35)}
+dialog.modal{border:0;border-radius:14px;padding:0;width:min(520px,calc(100vw - 32px));box-shadow:0 24px 70px rgba(11,31,51,.35);color:var(--ink);background:#fff}dialog.modal.wide{width:min(900px,calc(100vw - 32px))}dialog.modal::backdrop{background:rgba(11,31,51,.55)}.modal form,.modal .modal-inner{padding:22px 24px;display:flex;flex-direction:column;gap:14px;margin:0}.modal h3{margin:0;font-size:19px}.modal-help{margin:-6px 0 0;font-size:13px;color:var(--muted)}.modal .field input,.modal .field select,.modal .field textarea{width:100%;min-width:0}.modal-error{margin:0;border-left:4px solid var(--red);background:#fdecec;color:#7a1f1f;padding:10px 12px;border-radius:7px;font-size:13px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}.modal-actions .btn{min-width:96px}.modal-spacer{flex:1}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sort-select{border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:#fff}
+@media(max-width:1100px){.so-grid{grid-template-columns:1fr}.so-left{display:contents}.so-left>.card:first-child{order:1}.so-grid>.card{order:2}.so-left>.card:last-child{order:3}.products{max-height:none;min-height:0}.cart-jump{display:flex}.grid-2{grid-template-columns:1fr}}
+@media(max-width:600px){.topbar{height:56px}.topbar h2{display:none}.topbar .meta{font-size:11px}#whoStatus{display:none}.page-head h3{font-size:21px}.page-head{flex-direction:column;gap:10px}.kpi .value{font-size:24px}.kpi{padding:13px}.field input,.field select{min-width:0;font-size:16px}.filters .field{flex:1 1 140px}.search-big{font-size:16px}.size-btn{min-width:58px;padding:9px 10px}.products{grid-template-columns:1fr}.modal .two-col{grid-template-columns:1fr}}
+@media(max-width:900px){.app{grid-template-columns:1fr}.sidebar{position:fixed;z-index:20;left:-260px;width:250px;transition:.2s}.sidebar.open{left:0}.mobile-menu{display:inline-flex}.topbar{padding:0 16px}.content{padding:18px 14px}.kpis{grid-template-columns:repeat(2,1fr)}}
+@media print{.sidebar,.topbar,.toolbar,.filters,.no-print,.toast{display:none!important}.app{display:block}.content{padding:0}.card,.table-wrap{box-shadow:none;border:0;max-height:none;overflow:visible}.data-table th{position:static}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">PPE</div>
+      <h1>PPE Tracker</h1>
+      <p>Sign-outs, stock and reorders</p>
+      <p class="build-label" id="buildLabel"></p>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-page="signout" class="signout-nav"><span class="icon">➜</span>Sign out PPE</button>
+      <button data-page="dashboard"><span class="icon">▦</span>Dashboard</button>
+      <button data-page="people"><span class="icon">☺</span>Staff &amp; crews</button>
+      <button data-page="inventory"><span class="icon">▤</span>Inventory</button>
+      <button data-page="reorder"><span class="icon">⟳</span>Reorder report<span class="count" id="reorderCount" hidden></span></button>
+      <button data-page="history"><span class="icon">◷</span>History</button>
+    </nav>
+    <div class="sidebar-actions">
+      <button id="refreshBtn">Refresh</button>
+      <button id="backupBtn">Download backup</button>
+      <button id="restoreBtn" hidden>Restore from backup</button>
+      <button id="lockBtn" hidden>Change PIN</button>
+      <input type="file" id="restoreFile" accept=".json,.jsonl,.txt,application/json,text/plain" hidden>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px"><button class="btn mobile-menu" id="menuBtn">☰</button><h2 id="pageTitle">Sign out PPE</h2></div>
+      <div class="meta"><span id="saveStatus">Connecting…</span><br><span id="whoStatus"></span></div>
+    </header>
+    <section class="content" id="content"></section>
+  </main>
+</div>
+<dialog class="modal" id="modal"><div id="modalBody"></div></dialog>
+<div id="toastHost"></div>
+<div id="lockScreen" hidden style="position:fixed;inset:0;z-index:100;background:linear-gradient(180deg,#0b1f33,#102b44);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px">
+  <form id="lockForm" style="width:100%;max-width:320px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;text-align:center">
+    <div class="brand-mark" style="margin:0 auto">PPE</div>
+    <h2 style="margin:0">PPE Tracker</h2>
+    <p id="lockMsg" style="margin:0;color:#bad0e1">Enter your PIN to open it.</p>
+    <input id="lockInput" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" style="font-size:22px;text-align:center;padding:12px;border-radius:10px;border:0;letter-spacing:.3em">
+    <input id="lockInput2" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" hidden placeholder="Type it again" style="font-size:22px;text-align:center;padding:12px;border-radius:10px;border:0;letter-spacing:.3em">
+    <button class="btn yellow big" type="submit" id="lockGo">Open</button>
+    <p id="lockError" style="margin:0;color:#ffb4b4" hidden>That PIN is not right.</p>
+  </form>
+</div>
+<script type="application/json" id="seedData">{"source":"PPE Count Sheet Updated Oct.xlsx","crews":["Staff","Labourers","Operators","Electricians","Boilermakers","Carpenters","Scaffolders","Ironworkers","Pipefitters"],"people":[],"items":[{"id":"i01","name":"Ear Plugs","size":"","category":"Hearing","unit":"box","qty":38,"counted":"Oct 14/26"},{"id":"i02","name":"Safety Glasses","size":"Clear","category":"Eyes","unit":"each","qty":288,"counted":"Oct 14/26"},{"id":"i03","name":"Safety Glasses","size":"50/50","category":"Eyes","unit":"each","qty":125,"counted":"Oct 14/26"},{"id":"i04","name":"Safety Glasses","size":"Dark","category":"Eyes","unit":"each","qty":31,"counted":"Oct 14/26"},{"id":"i05","name":"Safety Glasses","size":"Readers","category":"Eyes","unit":"each","qty":31,"counted":"Oct 14/26"},{"id":"i06","name":"Gloves, Summer","size":"S","category":"Hands","unit":"each","qty":60,"counted":"Oct 14/26"},{"id":"i07","name":"Gloves, Summer","size":"M","category":"Hands","unit":"each","qty":124,"counted":"Oct 14/26"},{"id":"i08","name":"Gloves, Summer","size":"L","category":"Hands","unit":"each","qty":118,"counted":"Oct 14/26"},{"id":"i09","name":"Gloves, Summer","size":"XL","category":"Hands","unit":"each","qty":121,"counted":"Oct 14/26"},{"id":"i10","name":"Gloves, Summer","size":"2XL","category":"Hands","unit":"each","qty":78,"counted":"Oct 14/26"},{"id":"i11","name":"Gloves, Winter","size":"S","category":"Hands","unit":"each","qty":100,"counted":"Oct 14/26"},{"id":"i12","name":"Gloves, Winter","size":"M","category":"Hands","unit":"each","qty":132,"counted":"Oct 14/26"},{"id":"i13","name":"Gloves, Winter","size":"L","category":"Hands","unit":"each","qty":138,"counted":"Oct 14/26"},{"id":"i14","name":"Gloves, Winter","size":"XL","category":"Hands","unit":"each","qty":77,"counted":"Oct 14/26"},{"id":"i15","name":"Gloves, Winter","size":"2XL","category":"Hands","unit":"each","qty":96,"counted":"Oct 14/26"},{"id":"i16","name":"Gloves, HyFlex","size":"S","category":"Hands","unit":"each","qty":0,"counted":"Oct 14/26"},{"id":"i17","name":"Gloves, HyFlex","size":"M","category":"Hands","unit":"each","qty":35,"counted":"Oct 14/26"},{"id":"i18","name":"Gloves, HyFlex","size":"L","category":"Hands","unit":"each","qty":0,"counted":"Oct 14/26"},{"id":"i19","name":"Gloves, HyFlex","size":"XL","category":"Hands","unit":"each","qty":97,"counted":"Oct 14/26"},{"id":"i20","name":"Gloves, HyFlex","size":"2XL","category":"Hands","unit":"each","qty":0,"counted":"Oct 14/26"},{"id":"i21","name":"Gloves, HyFlex (number sizes)","size":"7","category":"Hands","unit":"each","qty":9,"counted":"Oct 14/26"},{"id":"i22","name":"Gloves, HyFlex (number sizes)","size":"8","category":"Hands","unit":"each","qty":21,"counted":"Oct 14/26"},{"id":"i23","name":"Gloves, HyFlex (number sizes)","size":"9","category":"Hands","unit":"each","qty":112,"counted":"Oct 14/26"},{"id":"i24","name":"Gloves, HyFlex (number sizes)","size":"10","category":"Hands","unit":"each","qty":33,"counted":"Oct 14/26"},{"id":"i25","name":"Gloves, HyFlex (number sizes)","size":"11","category":"Hands","unit":"each","qty":141,"counted":"Oct 14/26"},{"id":"i26","name":"Gloves, Welding","size":"S","category":"Hands","unit":"each","qty":0,"counted":"Oct 14/26"},{"id":"i27","name":"Gloves, Welding","size":"M","category":"Hands","unit":"each","qty":147,"counted":"Oct 14/26"},{"id":"i28","name":"Gloves, Welding","size":"L","category":"Hands","unit":"each","qty":125,"counted":"Oct 14/26"},{"id":"i29","name":"Gloves, Welding","size":"XL","category":"Hands","unit":"each","qty":115,"counted":"Oct 14/26"},{"id":"i30","name":"Gloves, Welding","size":"2XL","category":"Hands","unit":"each","qty":0,"counted":"Oct 14/26"},{"id":"i31","name":"Impact Gloves","size":"S","category":"Hands","unit":"each","qty":59,"counted":"Oct 29/26"},{"id":"i32","name":"Impact Gloves","size":"M","category":"Hands","unit":"each","qty":72,"counted":"Oct 29/26"},{"id":"i33","name":"Impact Gloves","size":"L","category":"Hands","unit":"each","qty":36,"counted":"Oct 29/26"},{"id":"i34","name":"Impact Gloves","size":"XL","category":"Hands","unit":"each","qty":72,"counted":"Oct 29/26"},{"id":"i35","name":"Blue Liners","size":"","category":"Hands","unit":"each","qty":52,"counted":"Oct 14/26"},{"id":"i36","name":"Half Mask","size":"S","category":"Respiratory","unit":"each","qty":18,"counted":"Oct 14/26"},{"id":"i37","name":"Half Mask","size":"M","category":"Respiratory","unit":"each","qty":25,"counted":"Oct 14/26"},{"id":"i38","name":"Half Mask","size":"L","category":"Respiratory","unit":"each","qty":23,"counted":"Oct 14/26"},{"id":"i39","name":"White Liners","size":"S","category":"Respiratory","unit":"each","qty":21,"counted":"Oct 14/26"},{"id":"i40","name":"White Liners","size":"M","category":"Respiratory","unit":"each","qty":23,"counted":"Oct 14/26"},{"id":"i41","name":"White Liners","size":"L","category":"Respiratory","unit":"each","qty":33,"counted":"Oct 14/26"},{"id":"i42","name":"White Liners","size":"XL","category":"Respiratory","unit":"each","qty":35,"counted":"Oct 14/26"},{"id":"i43","name":"Full Face Mask","size":"S","category":"Respiratory","unit":"each","qty":13,"counted":"Oct 14/26"},{"id":"i44","name":"Full Face Mask","size":"M","category":"Respiratory","unit":"each","qty":11,"counted":"Oct 14/26"},{"id":"i45","name":"Full Face Mask","size":"L","category":"Respiratory","unit":"each","qty":6,"counted":"Oct 14/26"},{"id":"i46","name":"P100 Filters","size":"","category":"Respiratory","unit":"each","qty":165,"counted":"Oct 14/26"},{"id":"i47","name":"Respirator Wipes","size":"","category":"Respiratory","unit":"box","qty":17,"counted":"Oct 14/26"},{"id":"i48","name":"Eye Glass Wipes","size":"","category":"Eyes","unit":"box","qty":33,"counted":"Oct 14/26"},{"id":"i49","name":"Sweat Bands","size":"","category":"Head","unit":"each","qty":97,"counted":"Oct 14/26"},{"id":"i50","name":"Knee Pads - Heavy Duty","size":"","category":"Body & feet","unit":"each","qty":7,"counted":"Oct 14/26"},{"id":"i51","name":"Knee Pads - Foam","size":"","category":"Body & feet","unit":"each","qty":76,"counted":"Oct 14/26"},{"id":"i52","name":"Hard Hats","size":"","category":"Head","unit":"each","qty":42,"counted":"Oct 14/26"},{"id":"i53","name":"Chin straps","size":"","category":"Head","unit":"each","qty":207,"counted":"Oct 14/26"},{"id":"i54","name":"N95","size":"","category":"Respiratory","unit":"each","qty":53,"counted":"Oct 14/26"},{"id":"i55","name":"Organic Cartridges","size":"","category":"Respiratory","unit":"pair","qty":123,"counted":"Oct 14/26"},{"id":"i56","name":"Ear Muffs","size":"","category":"Hearing","unit":"each","qty":12,"counted":"Oct 14/26"},{"id":"i57","name":"Anklets","size":"","category":"Body & feet","unit":"each","qty":52,"counted":"Oct 14/26"},{"id":"i58","name":"Welding Masks","size":"","category":"Welding","unit":"each","qty":9,"counted":"Oct 14/26"},{"id":"i59","name":"Rain Gear","size":"S","category":"Clothing","unit":"each","qty":0,"counted":"Oct 14/26"},{"id":"i60","name":"Rain Gear","size":"M","category":"Clothing","unit":"each","qty":22,"counted":"Oct 14/26"},{"id":"i61","name":"Rain Gear","size":"L","category":"Clothing","unit":"each","qty":42,"counted":"Oct 14/26"},{"id":"i62","name":"Rain Gear","size":"XL","category":"Clothing","unit":"each","qty":37,"counted":"Oct 14/26"},{"id":"i63","name":"Rain Gear","size":"2XL","category":"Clothing","unit":"each","qty":22,"counted":"Oct 14/26"},{"id":"i64","name":"Ropers","size":"S","category":"Clothing","unit":"each","qty":18,"counted":"Oct 14/26"},{"id":"i65","name":"Ropers","size":"M","category":"Clothing","unit":"each","qty":89,"counted":"Oct 14/26"},{"id":"i66","name":"Ropers","size":"L","category":"Clothing","unit":"each","qty":75,"counted":"Oct 14/26"},{"id":"i67","name":"Ropers","size":"XL","category":"Clothing","unit":"each","qty":102,"counted":"Oct 14/26"},{"id":"i68","name":"Ropers","size":"2XL","category":"Clothing","unit":"each","qty":7,"counted":"Oct 14/26"},{"id":"i69","name":"Ropers, Winter","size":"S","category":"Clothing","unit":"each","qty":0,"counted":"Oct 14/26"},{"id":"i70","name":"Ropers, Winter","size":"M","category":"Clothing","unit":"each","qty":0,"counted":"Oct 14/26"},{"id":"i71","name":"Ropers, Winter","size":"L","category":"Clothing","unit":"each","qty":0,"counted":"Oct 14/26"},{"id":"i72","name":"Ropers, Winter","size":"XL","category":"Clothing","unit":"each","qty":0,"counted":"Oct 14/26"},{"id":"i73","name":"Ropers, Winter","size":"2XL","category":"Clothing","unit":"each","qty":0,"counted":"Oct 14/26"},{"id":"i74","name":"Welding Hard Hats","size":"","category":"Welding","unit":"each","qty":175,"counted":"Oct 14/26"},{"id":"i75","name":"Welding Jackets","size":"S","category":"Welding","unit":"each","qty":0,"counted":"Oct 14/26"},{"id":"i76","name":"Welding Jackets","size":"M","category":"Welding","unit":"each","qty":0,"counted":"Oct 14/26"},{"id":"i77","name":"Welding Jackets","size":"L","category":"Welding","unit":"each","qty":0,"counted":"Oct 14/26"},{"id":"i78","name":"Welding Jackets","size":"XL","category":"Welding","unit":"each","qty":6,"counted":"Oct 14/26"},{"id":"i79","name":"Welding Jackets","size":"2XL","category":"Welding","unit":"each","qty":0,"counted":"Oct 14/26"},{"id":"i80","name":"Hard Hat Clips For Welding","size":"","category":"Welding","unit":"each","qty":36,"counted":"Oct 14/26"},{"id":"i81","name":"Reflectors","size":"","category":"Body & feet","unit":"box","qty":1,"counted":"Oct 14/26"},{"id":"i82","name":"Tyvex","size":"S","category":"Clothing","unit":"each","qty":0,"counted":"Oct 14/26"},{"id":"i83","name":"Tyvex","size":"M","category":"Clothing","unit":"each","qty":0,"counted":"Oct 14/26"},{"id":"i84","name":"Tyvex","size":"L","category":"Clothing","unit":"each","qty":48,"counted":"Oct 14/26"},{"id":"i85","name":"Tyvex","size":"XL","category":"Clothing","unit":"each","qty":43,"counted":"Oct 14/26"},{"id":"i86","name":"Tyvex","size":"2XL","category":"Clothing","unit":"each","qty":33,"counted":"Oct 14/26"},{"id":"i87","name":"Ice Kleets","size":"Reg","category":"Body & feet","unit":"each","qty":150,"counted":"Oct 29/26"},{"id":"i88","name":"Ice Kleets","size":"Med","category":"Body & feet","unit":"each","qty":47,"counted":"Oct 29/26"},{"id":"i89","name":"Ice Kleets","size":"Lg","category":"Body & feet","unit":"each","qty":113,"counted":"Oct 29/26"},{"id":"i90","name":"Ice Kleets","size":"OS","category":"Body & feet","unit":"each","qty":6,"counted":"Oct 29/26"},{"id":"i91","name":"Balaclavas","size":"","category":"Head","unit":"each","qty":194,"counted":"Oct 29/26"}]}</script>
+<script>
+'use strict';
+const VERSION='Version 6 · 2026-12-10';
+// Low-stock level for every item that nobody has set a level for yet (also the starting value for a new item).
+const DEFAULT_LOW=2;
+const SERVICE='PPE tracker shared data';
+const BACKUP_KEY='ppe-tracker-last-backup';
+const LOCK_KEY='ppe-tracker-passcode';
+async function hashCode(code){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ppe-tracker:'+code));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function showLock(){return new Promise(res=>{const ls=$('lockScreen'),setup=!store.get(LOCK_KEY);ls.hidden=false;$('lockInput').value='';$('lockInput2').value='';$('lockError').hidden=true;
+  $('lockInput2').hidden=!setup;$('lockMsg').textContent=setup?'Choose a PIN of 4 or more digits. It is asked for each time the tracker opens on this phone.':'Enter your PIN to open it.';$('lockGo').textContent=setup?'Set PIN':'Open';
+  setTimeout(()=>$('lockInput').focus(),50);
+  const bad=m=>{$('lockError').textContent=m;$('lockError').hidden=false;$('lockInput').value='';$('lockInput2').value=''};
+  $('lockForm').onsubmit=async ev=>{ev.preventDefault();const a=$('lockInput').value;
+    if(setup){if(!/^[0-9]{4,}$/.test(a))return bad('Use 4 or more digits.');if(a!==$('lockInput2').value)return bad('The two PINs do not match.');store.set(LOCK_KEY,await hashCode(a));if(!store.get(LOCK_KEY))return bad('This phone would not save the PIN.');ls.hidden=true;res();return}
+    if(await hashCode(a)===store.get(LOCK_KEY)){ls.hidden=true;$('lockError').hidden=true;res()}else bad('That PIN is not right.')}})}
+async function lockDialog(){
+  const has=!!store.get(LOCK_KEY);
+  openModal(`<form id="lockSet"><h3>Change PIN</h3><p class="modal-help">The tracker asks for the PIN each time it opens, and again after 5 minutes away. If the PIN is forgotten, the records can only be got back from a backup.</p>
+    <div class="field"><label>New PIN, 4 or more digits</label><input id="lockNew" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></div>
+    <div class="field"><label>Type it again</label><input id="lockNew2" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></div>
+    <p class="modal-error" id="lockSetErr" hidden></p>
+    <div class="modal-actions"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary" type="submit">Save</button></div></form>`);
+  $('lockNew').focus();
+  $('lockSet').onsubmit=async ev=>{ev.preventDefault();const a=$('lockNew').value,b=$('lockNew2').value,err=m=>{$('lockSetErr').textContent=m;$('lockSetErr').hidden=false};
+    if(a!==b)return err('The two passcodes do not match.');
+    if(!/^[0-9]{4,}$/.test(a))return err('Use 4 or more digits.');
+    store.set(LOCK_KEY,await hashCode(a));closeModal();toast('New PIN saved.')};
+}
+const LOCAL_LOG_KEY='ppe-tracker-local-log-v1',PENDING_KEY='ppe-tracker-pending-v1',ATTENDANT_KEY='ppe-tracker-attendant',CLIENT_KEY='ppe-tracker-client';
+// 'windows' = the launcher version on a shared folder; 'phone' = the Claude-hosted version for phones.
+const APP_MODE='offline';
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const SEED=JSON.parse(document.getElementById('seedData').textContent);
+const PAGES={signout:'Sign out PPE',dashboard:'Dashboard',people:'Staff & crews',inventory:'Inventory',reorder:'Reorder report',history:'History'};
+const TYPE_LABEL={issue:'Sign-out',return:'Return',receive:'Delivery',count:'Stock count',seed:'Opening stock'};
+const DAY=86400000;
+
+/* ---------- small helpers ---------- */
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const norm=s=>String(s||'').toLowerCase().replace(/\s+/g,' ').trim();
+const cmp=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true,sensitivity:'base'});
+const SIZE_ORDER=['XS','S','M','L','XL','2XL','3XL','REG','MED','LG','OS'];
+const sizeRank=s=>{const i=SIZE_ORDER.indexOf(String(s).toUpperCase());return i<0?100:i};
+const sizeCmp=(a,b)=>{const ra=sizeRank(a),rb=sizeRank(b);return ra!==rb?ra-rb:cmp(a,b)};
+function fmtDate(iso){const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})}
+function fmtTime(iso){const d=new Date(iso);return isNaN(d)?'':d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}
+function fmtDateTime(iso){return fmtDate(iso)+' '+fmtTime(iso)}
+function dayKey(d){d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function startOfToday(){const d=new Date();d.setHours(0,0,0,0);return d.getTime()}
+function itemLabel(it){return it?(it.size?it.name+' · '+it.size:it.name):'(removed item)'}
+function unitWord(it,q){const u=it?.unit||'each';if(u==='each')return '';return ' '+(u==='box'?(q===1?'box':'boxes'):(q===1?'pair':'pairs'))}
+function clientId(){let c=store.get(CLIENT_KEY);if(!c){c=uid('c');try{store.set(CLIENT_KEY,c)}catch{}}return c}
+
+/* ---------- data: every change is an event in one shared, append-only log ---------- */
+let confirmed=[];          // envelopes {seq,at,by,e} from the shared log, in order
+let pending=[];            // events made here that are not saved yet
+let revision=0,mode='connecting',actor='',lastSyncAt=null,syncError='',state=null,busy=false;
+try{pending=JSON.parse(store.get(PENDING_KEY)||'[]')||[]}catch{pending=[]}
+let cloudDb=null,cloudUser=null,cloudLoaded=false,cloudFromCache=true,started=false;
+
+function emptyState(){return {seeded:false,people:new Map(),crews:[],items:new Map(),stock:{},tx:[],txById:new Map(),attendants:new Set()}}
+function buildState(){
+  const s=emptyState(),seen=new Set();
+  const all=confirmed.map(x=>({...x.e,_at:x.at||x.e.t,_by:x.by,_seq:x.seq})).concat(pending.map(e=>({...e,_at:e.t,_by:actor,_pending:true})));
+  for(const e of all){if(!e||!e.id||seen.has(e.id))continue;seen.add(e.id);try{applyEvent(s,e)}catch(err){console.warn('Skipped a change that could not be read',e,err)}}
+  return s;
+}
+function addCrew(s,name){name=String(name||'').trim();if(name&&!s.crews.some(c=>norm(c)===norm(name)))s.crews.push(name);return name}
+function applyEvent(s,e){
+  const at=e._at||e.t;
+  switch(e.type){
+    case 'seed':{
+      if(s.seeded)return; s.seeded=true;
+      (e.crews||[]).forEach(c=>addCrew(s,c));
+      (e.people||[]).forEach(p=>{s.people.set(p.id,{id:p.id,name:p.name,crew:addCrew(s,p.crew),active:p.active!==false,note:p.note||'',added:at})});
+      const lines=[];
+      (e.items||[]).forEach((it,i)=>{s.items.set(it.id,{id:it.id,name:it.name,size:it.size||'',category:it.category||'Other',unit:it.unit||'each',low:(it.low!=null&&it.low!=='')?Number(it.low)||0:DEFAULT_LOW,active:it.active!==false,order:i});s.stock[it.id]=Number(it.qty)||0;lines.push({itemId:it.id,qty:Number(it.qty)||0})});
+      addTx(s,e,{type:'seed',lines,note:'Opening stock from '+(e.source||'the count sheet')});
+      return;}
+    case 'person.add':{const p=e.person;if(!p||s.people.has(p.id))return;s.people.set(p.id,{id:p.id,name:String(p.name).trim(),crew:addCrew(s,p.crew),active:true,note:p.note||'',added:at});return;}
+    case 'person.edit':{const p=s.people.get(e.personId);if(!p)return;if(e.name!=null)p.name=String(e.name).trim();if(e.crew!=null)p.crew=addCrew(s,e.crew);if(e.active!=null)p.active=!!e.active;if(e.note!=null)p.note=e.note;return;}
+    case 'crew.add':addCrew(s,e.name);return;
+    case 'crew.rename':{const from=e.from,to=String(e.to||'').trim();if(!to)return;const i=s.crews.findIndex(c=>c===from);if(i<0)return;if(s.crews.some(c=>norm(c)===norm(to)&&c!==from)){s.crews.splice(i,1);to2(s,from,s.crews.find(c=>norm(c)===norm(to)))}else{s.crews[i]=to;to2(s,from,to)}return;}
+    case 'crew.remove':{const i=s.crews.indexOf(e.name);if(i>=0&&![...s.people.values()].some(p=>p.crew===e.name&&p.active))s.crews.splice(i,1);return;}
+    case 'item.add':{const it=e.item;if(!it||s.items.has(it.id))return;s.items.set(it.id,{id:it.id,name:String(it.name).trim(),size:String(it.size||'').trim(),category:String(it.category||'Other').trim()||'Other',unit:it.unit||'each',low:Number(it.low)||0,active:true,order:s.items.size});s.stock[it.id]=0;
+      if(Number(e.qty)){s.stock[it.id]=Number(e.qty);addTx(s,e,{type:'receive',lines:[{itemId:it.id,qty:Number(e.qty)}],note:'Starting quantity for new item'+(e.note?' · '+e.note:'')})}return;}
+    case 'item.edit':{const it=s.items.get(e.itemId);if(!it)return;for(const k of ['name','size','category','unit']){if(e[k]!=null)it[k]=String(e[k]).trim()}if(e.low!=null)it.low=Number(e.low)||0;if(e.active!=null)it.active=!!e.active;return;}
+    case 'item.levels':{for(const [id,v] of Object.entries(e.levels||{})){const it=s.items.get(id);if(it)it.low=Number(v)||0}return;}
+    case 'issue':case 'return':case 'receive':{
+      const sign=e.type==='issue'?-1:1,lines=(e.lines||[]).filter(l=>s.items.has(l.itemId)&&Number(l.qty)>0);if(!lines.length)return;
+      lines.forEach(l=>{s.stock[l.itemId]=(s.stock[l.itemId]||0)+sign*Number(l.qty)});
+      addTx(s,e,{type:e.type,lines,personId:e.personId,personName:e.personName,crew:e.crew,note:e.note||'',handedBy:e.handedBy||''});
+      if(e.handedBy)s.attendants.add(e.handedBy);return;}
+    case 'count':{
+      const lines=[];(e.lines||[]).forEach(l=>{if(!s.items.has(l.itemId))return;const before=s.stock[l.itemId]||0,q=Number(l.qty)||0;s.stock[l.itemId]=q;lines.push({itemId:l.itemId,qty:q,before})});
+      if(lines.length)addTx(s,e,{type:'count',lines,note:e.note||'',handedBy:e.handedBy||''});return;}
+    case 'void':{const t=s.txById.get(e.targetId);if(!t||t.voided||!['issue','return','receive'].includes(t.type))return;const sign=t.type==='issue'?1:-1;t.lines.forEach(l=>{s.stock[l.itemId]=(s.stock[l.itemId]||0)+sign*Number(l.qty)});t.voided={at:e._at||e.t,by:e._by,reason:e.reason||'',handedBy:e.handedBy||''};return;}
+  }
+}
+function to2(s,from,to){for(const p of s.people.values())if(p.crew===from)p.crew=to}
+function addTx(s,e,t){const tx={id:e.id,at:e._at||e.t,by:e._by||'',pending:!!e._pending,voided:null,...t};s.tx.push(tx);s.txById.set(tx.id,tx)}
+
+/* ---------- talking to the shared data service ---------- */
+async function api(path,opts){const r=await fetch(path,{cache:'no-store',...opts});const text=await r.text();if(!r.ok){let msg=text;try{msg=JSON.parse(text).error||text}catch{}throw new Error(msg||('HTTP '+r.status))}return text}
+async function connectPhone(){
+  mode='cloud';actor='';
+  try{cloudDb=window.claude&&window.claude.use?await window.claude.use('db'):null}catch{cloudDb=null}
+  if(!cloudDb){mode='nodb';return}
+  try{const u=await window.claude.use('user');cloudUser=u?await u.id():null}catch{cloudUser=null}
+  await new Promise(res=>{
+    const timer=setTimeout(()=>{syncError='Still loading the records…';res()},10000);
+    cloudDb.collection('events').onSnapshot(snap=>{
+      clearTimeout(timer);
+      const list=[];for(const d of snap.docs){const x=d.data();try{const e=JSON.parse(x.e);if(e&&e.id)list.push({seq:0,at:e.t,by:'',e})}catch{}}
+      list.sort((a,b)=>String(a.e.t).localeCompare(String(b.e.t))||String(a.e.id).localeCompare(String(b.e.id)));
+      confirmed=list;cloudFromCache=!!(snap.metadata&&snap.metadata.fromCache);cloudLoaded=true;lastSyncAt=new Date();syncError='';
+      if(pending.length){const ids=new Set(list.map(x=>x.e.id));pending=pending.filter(e=>!ids.has(e.id));savePending()}
+      if(started){refreshState();softRender();updateStatus()}
+      res();
+    },err=>{clearTimeout(timer);syncError=(err&&err.message)||String(err);updateStatus();res()});
+  });
+}
+async function connect(){
+  if(APP_MODE==='phone')return connectPhone();
+  if(APP_MODE!=='offline'&&location.protocol.startsWith('http')){
+    for(let attempt=0;attempt<4;attempt++){
+      try{const h=JSON.parse(await api('/api/health'));if(h.service===SERVICE){mode='shared';actor=h.actor||'';await pull(true);return}break}
+      catch(err){syncError=err.message;await new Promise(r=>setTimeout(r,700))}
+    }
+  }
+  mode='local';actor='this computer';
+  try{confirmed=JSON.parse(store.get(LOCAL_LOG_KEY)||'[]')}catch{confirmed=[]}
+  revision=confirmed.length;
+}
+async function pull(full){
+  if(mode!=='shared')return false;
+  const since=full?0:revision;
+  const text=await api('/api/log?since='+since);
+  const lines=text.split('\n'),head=JSON.parse(lines[0]);
+  const got=[];for(let i=1;i<lines.length;i++){if(!lines[i].trim())continue;try{got.push(JSON.parse(lines[i]))}catch{}}
+  let changed=false;
+  if(head.from===0&&since!==0){confirmed=got;changed=true}            // the shared log was restored from a backup
+  else if(got.length){confirmed=confirmed.concat(got);changed=true}
+  if(full)changed=true;
+  revision=head.revision;actor=head.actor||actor;lastSyncAt=new Date();syncError='';
+  // drop pending changes the shared log already has (a save that worked but whose answer was lost)
+  if(pending.length){const ids=new Set(confirmed.map(x=>x.e&&x.e.id));const before=pending.length;pending=pending.filter(e=>!ids.has(e.id));if(pending.length!==before){savePending();changed=true}}
+  return changed;
+}
+function savePending(){try{store.set(PENDING_KEY,JSON.stringify(pending))}catch{}}
+let flushing=false;
+async function flush(){
+  if(flushing||!pending.length)return;flushing=true;
+  try{
+    if(mode==='nodb')return;
+    if(mode==='cloud'){
+      while(pending.length){const e=pending[0];await cloudDb.collection('events').doc(e.id).set({e:JSON.stringify(e),t:e.t,by:cloudUser||''});pending=pending.filter(x=>x.id!==e.id);savePending()}
+      lastSyncAt=new Date();syncError='';
+    }else if(mode==='local'){
+      const now=new Date().toISOString();pending.forEach(e=>confirmed.push({seq:confirmed.length+1,at:now,by:'this computer',e}));
+      store.set(LOCAL_LOG_KEY,JSON.stringify(confirmed));revision=confirmed.length;pending=[];savePending();lastSyncAt=new Date();syncError='';
+    }else{
+      while(pending.length){const batch=pending.slice(0,100);await api('/api/append',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({events:batch.map(e=>JSON.stringify(e))})});
+        const ids=new Set(batch.map(e=>e.id));pending=pending.filter(e=>!ids.has(e.id));savePending();await pull(false)}
+    }
+  }catch(err){syncError=err.message;}
+  finally{flushing=false;refreshState();updateStatus()}
+}
+function commit(events){
+  const t=new Date().toISOString(),cid=clientId();
+  events=(Array.isArray(events)?events:[events]).map(e=>({id:uid('e'),t,client:cid,...e}));
+  pending.push(...events);savePending();refreshState();render();flush();
+  return events;
+}
+function refreshState(){state=buildState();updateBadges()}
+async function poll(){if(mode!=='shared'||flushing||busy)return;try{const changed=await pull(false);if(pending.length)await flush();if(changed){refreshState();softRender()}}catch(err){syncError=err.message}updateStatus()}
+function updateStatus(){
+  const el=$('saveStatus'),who=$('whoStatus');
+  if(mode==='local'&&APP_MODE==='offline'){const lb=store.get(BACKUP_KEY);el.textContent=pending.length?'Saving…':'Saved on this phone';who.textContent=lb?'Last backup '+fmtDate(lb):'No backup yet';return}
+  if(mode==='local'){el.innerHTML='<b style="color:#a96a00">Preview · saved on this computer only</b>';who.textContent='Open with “Launch PPE Tracker” to share data'}
+  else if(mode==='shared'){
+    if(pending.length&&syncError){el.innerHTML='<b style="color:#b33a3a">'+pending.length+' change'+(pending.length>1?'s':'')+' not saved yet · retrying</b>'}
+    else if(syncError){el.innerHTML='<b style="color:#b33a3a">Lost touch with the shared data · retrying</b>'}
+    else if(pending.length){el.textContent='Saving…'}
+    else el.textContent='Shared data · up to date '+(lastSyncAt?fmtTime(lastSyncAt):'');
+    who.textContent='Signed in to Windows as '+actor;
+  }else if(mode==='cloud'){
+    if(pending.length&&syncError)el.innerHTML='<b style="color:#b33a3a">'+pending.length+' change'+(pending.length>1?'s':'')+' not saved yet · retrying</b>';
+    else if(syncError)el.innerHTML='<b style="color:#b33a3a">'+esc(syncError)+'</b>';
+    else if(pending.length)el.textContent='Saving…';
+    else el.textContent='Saved to Claude · up to date '+(lastSyncAt?fmtTime(lastSyncAt):'');
+    who.textContent='';
+  }else if(mode==='nodb'){el.innerHTML='<b style="color:#b33a3a">Not signed in · nothing can be saved</b>';who.textContent=''}
+  else el.textContent='Connecting…';
+}
+
+/* ---------- derived numbers ---------- */
+const activeItems=()=>[...state.items.values()].filter(i=>i.active);
+function stockStatus(it){const q=state.stock[it.id]||0;if(q<0)return 'neg';if(q===0)return 'out';if(q<=it.low)return 'low';return 'ok'}
+const STATUS_TEXT={ok:'In stock',low:'Low',out:'Out',neg:'Below zero · count it'};
+function statusBadge(it){if(!it.active)return '<span class="badge off">Hidden</span>';const s=stockStatus(it);return `<span class="badge ${s}">${STATUS_TEXT[s]}</span>`}
+function liveTx(types){return state.tx.filter(t=>!t.voided&&(!types||types.includes(t.type)))}
+function usage(days){const from=Date.now()-days*DAY,u={};for(const t of liveTx(['issue','return'])){if(new Date(t.at).getTime()<from)continue;const sg=t.type==='issue'?1:-1;t.lines.forEach(l=>{u[l.itemId]=(u[l.itemId]||0)+sg*l.qty})}return u}
+function itemsIssuedSince(ms){let n=0;for(const t of liveTx(['issue']))if(new Date(t.at).getTime()>=ms)n+=t.lines.reduce((a,l)=>a+Number(l.qty),0);return n}
+function reorderList(){const u=usage(30);return activeItems().filter(it=>{const s=stockStatus(it);return s!=='ok'}).map(it=>{const on=state.stock[it.id]||0,used=Math.max(0,u[it.id]||0),target=Math.max(it.low*2,used,1);return {it,on,used,suggest:Math.max(0,Math.ceil(target-on))}})}
+function personTx(pid){return state.tx.filter(t=>t.personId===pid)}
+function updateBadges(){if(!state)return;const n=reorderList().length,b=$('reorderCount');b.hidden=!n;b.textContent=n}
+
+/* ---------- page rendering ---------- */
+let page=(location.hash||'').slice(1);if(!PAGES[page])page='signout';
+const ui={peopleSearch:'',peopleCrew:'',peopleSort:'crew',showInactive:false,invSearch:'',invCat:'',invStatus:'',invSort:'order',invSheet:'',sheetValues:{},histSearch:'',histType:'',histFrom:'',histTo:'',
+  so:{mode:'issue',personId:'',search:'',itemSearch:'',cat:'',cart:[],note:'',hl:0}};
+function setPage(p){if(!PAGES[p])return;page=p;history.replaceState(null,'','#'+p);$('sidebar').classList.remove('open');render();window.scrollTo(0,0)}
+function head(title,sub,actions=''){return `<div class="page-head"><div><h3>${esc(title)}</h3><p>${sub}</p></div><div class="toolbar">${actions}</div></div>`}
+function render(){
+  if(!state)return;
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+  $('pageTitle').textContent=PAGES[page];
+  const lastBackup=store.get(BACKUP_KEY),changes=confirmed.length+pending.length;
+  const offlineBanner=APP_MODE!=='offline'?'':(!state.people.size?`<div class="notice"><b>No people on the list yet.</b> Add them under Staff &amp; crews, or load a backup from the office tracker with <b>Restore from backup</b> in the menu.</div>`:'')+
+    (changes>1&&(!lastBackup||Date.now()-new Date(lastBackup).getTime()>7*DAY)?`<div class="notice warn"><b>${lastBackup?'Your last backup was '+fmtDate(lastBackup)+'.':'These records have never been backed up.'}</b> They live only on this phone. <button class="btn small" data-act="backup">Back up now</button></div>`:'');
+  const banner=APP_MODE==='offline'?offlineBanner:mode==='nodb'?`<div class="notice bad"><b>This page cannot save anything here.</b> Open it in the Claude app, or in Safari while signed in to claude.ai.</div>`:mode==='cloud'&&cloudLoaded&&!cloudFromCache&&!state.seeded?`<div class="notice warn"><b>No PPE records yet.</b> The starting roster and stock have not been loaded into this tracker.</div>`:mode==='local'?`<div class="notice warn"><b>Preview mode.</b> This page was opened straight from the file, so anything you enter is saved in this browser on this computer only. To share one set of PPE records with everyone, close this and open the tracker with <b>Launch PPE Tracker</b> (or its desktop icon).</div>`:'';
+  const pend=pending.length&&syncError?`<div class="notice bad"><b>${pending.length} change${pending.length>1?'s are':' is'} waiting to be saved.</b> They are kept on this computer and will be saved as soon as the shared folder can be reached. ${esc(syncError)}</div>`:'';
+  const fn={signout:renderSignout,dashboard:renderDashboard,people:renderPeople,inventory:renderInventory,reorder:renderReorder,history:renderHistory}[page];
+  const focusId=document.activeElement&&document.activeElement.id,selStart=document.activeElement&&document.activeElement.selectionStart;
+  $('content').innerHTML=banner+pend+fn();
+  if(focusId&&$(focusId)&&$(focusId).tagName==='INPUT'){const f=$(focusId);f.focus();try{if(selStart!=null)f.setSelectionRange(selStart,selStart)}catch{}}
+  afterRender();
+}
+// Re-render after data arrives from another computer, without disturbing someone who is typing in a sheet.
+function softRender(){if(page==='inventory'&&ui.invSheet)return;if($('modal').open)return;render()}
+function afterRender(){if(page==='signout'&&!ui.so.personId&&!$('modal').open){const f=$('soPersonSearch');if(f&&document.activeElement!==f&&!document.activeElement.closest?.('.content input,.content textarea,.content select'))f.focus()}}
+
+/* Dashboard */
+function renderDashboard(){
+  const today=itemsIssuedSince(startOfToday()),week=itemsIssuedSince(Date.now()-7*DAY);
+  const items=activeItems(),low=items.filter(i=>stockStatus(i)==='low'),out=items.filter(i=>['out','neg'].includes(stockStatus(i)));
+  const recent=liveTx(['issue','return']).slice(-10).reverse();
+  const u=usage(30),top=Object.entries(u).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,10),max=top.length?top[0][1]:1;
+  const crewUse={};for(const t of liveTx(['issue']))if(new Date(t.at).getTime()>=Date.now()-30*DAY){const k=t.crew||'(no crew)';crewUse[k]=(crewUse[k]||0)+t.lines.reduce((a,l)=>a+Number(l.qty),0)}
+  const crewTop=Object.entries(crewUse).sort((a,b)=>b[1]-a[1]),cmax=crewTop.length?crewTop[0][1]:1;
+  const activePeople=[...state.people.values()].filter(p=>p.active).length;
+  return head('Dashboard',`${activePeople} people on the roster · ${items.length} PPE items tracked`,`<button class="btn yellow big" data-go="signout">Sign out PPE</button>`)+
+  `<div class="kpis">
+    <button class="kpi" data-go="history"><div class="label">Signed out today</div><div class="value">${today}</div><div class="hint">items handed out since midnight</div></button>
+    <button class="kpi" data-go="history"><div class="label">Last 7 days</div><div class="value">${week}</div><div class="hint">items handed out</div></button>
+    <button class="kpi ${low.length?'warn':''}" data-go-inv="low"><div class="label">Low stock</div><div class="value">${low.length}</div><div class="hint">at or under the low-stock level</div></button>
+    <button class="kpi ${out.length?'alert':''}" data-go-inv="out"><div class="label">Out of stock</div><div class="value">${out.length}</div><div class="hint">none left on record</div></button>
+  </div>
+  <div class="grid-2">
+    <div class="card"><div class="card-head"><h4>Latest sign-outs</h4><button class="btn small" data-go="history">All history</button></div>
+      ${recent.length?recent.map(t=>`<div class="list-row"><div><strong>${esc(t.personName)}</strong> <span class="muted">${esc(t.crew||'')}</span><div class="small muted">${t.type==='return'?'Returned: ':''}${esc(linesText(t.lines))}</div></div><div class="small muted" style="text-align:right">${fmtDate(t.at)}<br>${fmtTime(t.at)}</div></div>`).join(''):'<div class="empty">No PPE signed out yet. Use <b>Sign out PPE</b> to record the first one.</div>'}
+    </div>
+    <div class="card"><div class="card-head"><h4>Needs reordering</h4><button class="btn small" data-go="reorder">Reorder report</button></div>
+      ${[...out,...low].length?[...out,...low].slice(0,14).map(i=>`<div class="list-row"><span>${esc(itemLabel(i))}</span><span>${statusBadge(i)} <b>${state.stock[i.id]||0}</b></span></div>`).join('')+(out.length+low.length>14?`<div class="list-row muted">and ${out.length+low.length-14} more…</div>`:''):'<div class="empty">Everything is above its low-stock level.</div>'}
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="card"><div class="card-head"><h4>Most used, last 30 days</h4></div><div class="card-body">
+      ${top.length?top.map(([id,v])=>`<div class="bar-row"><span>${esc(itemLabel(state.items.get(id)))}</span><div class="bar"><span style="width:${Math.max(3,v/max*100)}%"></span></div><b class="num">${v}</b></div>`).join(''):'<div class="empty">Nothing signed out in the last 30 days.</div>'}
+    </div></div>
+    <div class="card"><div class="card-head"><h4>Items by crew, last 30 days</h4></div><div class="card-body">
+      ${crewTop.length?crewTop.map(([c,v])=>`<div class="bar-row"><span>${esc(c)}</span><div class="bar"><span style="width:${Math.max(3,v/cmax*100)}%;background:#f0a52e"></span></div><b class="num">${v}</b></div>`).join(''):'<div class="empty">Nothing signed out in the last 30 days.</div>'}
+    </div></div>
+  </div>`;
+}
+function linesText(lines){return lines.map(l=>{const it=state.items.get(l.itemId);return l.qty+unitWord(it,l.qty)+' × '+itemLabel(it)}).join(', ')}
+
+/* Sign out */
+function renderSignout(){
+  const so=ui.so,isRet=so.mode==='return',p=so.personId?state.people.get(so.personId):null;
+  let left;
+  if(p){
+    const recent=personTx(p.id).filter(t=>!t.voided&&Date.now()-new Date(t.at).getTime()<30*DAY).slice(-8).reverse();
+    left=`<div class="chosen"><div><strong>${esc(p.name)}</strong><span>${esc(p.crew||'No crew')}${p.active?'':' · inactive'}</span></div><button class="btn small" data-act="so-change">Change</button></div>
+    <div class="recent"><h5>Their PPE in the last 30 days</h5>${recent.length?recent.map(t=>`<div class="recent-row"><span>${t.type==='return'?'↩ ':''}${esc(linesText(t.lines))}</span><span class="muted">${fmtDate(t.at)}</span></div>`).join(''):'<div class="muted small">Nothing in the last 30 days.</div>'}
+    <button class="link small" style="margin-top:8px" data-person="${esc(p.id)}">See all of ${esc(p.name.split(' ')[0])}’s PPE</button></div>`;
+  }else{
+    const res=personMatches(so.search);so.hl=Math.min(so.hl,Math.max(0,res.length-1));
+    left=`<input id="soPersonSearch" class="search-big" placeholder="Type a name or crew…" value="${esc(so.search)}" autocomplete="off">
+    <div class="person-results" id="soPersonResults">${res.length?res.map((x,i)=>`<button data-pick="${esc(x.id)}" class="${i===so.hl?'hl':''}"><span>${esc(x.name)}</span><small>${esc(x.crew)}</small></button>`).join(''):`<div class="empty">${state.people.size?`No one matches “${esc(so.search)}”.`:'No one on the list yet.'}</div>`}</div>
+    <div class="toolbar" style="margin-top:10px"><button class="btn small" data-act="add-person-so">+ Not on the list? Add them</button></div>`;
+  }
+  const cats=[...new Set(activeItems().sort((a,b)=>a.order-b.order).map(i=>i.category))];
+  const products=groupProducts(activeItems().filter(i=>(!so.cat||i.category===so.cat)&&(!so.itemSearch||norm(itemLabel(i)+' '+i.category).includes(norm(so.itemSearch)))));
+  const inCart=new Set(so.cart.map(c=>c.itemId));
+  const cartTotal=so.cart.reduce((a,c)=>a+c.qty,0);
+  const attendant=store.get(ATTENDANT_KEY)||'';
+  return head(isRet?'Return PPE':'Sign out PPE',isRet?'Record PPE someone brings back unused. It goes back into stock.':'Pick the person, tap what they are taking, then press Sign out. Stock goes down straight away.',
+    `<div class="mode-switch"><button data-somode="issue" class="${isRet?'':'on'}">Sign out</button><button data-somode="return" class="${isRet?'on':''}">Return</button></div>`)+
+  (so.cart.length?`<button class="cart-jump" data-act="cart-jump">Review ${cartTotal} item${cartTotal>1?'s':''} ↓</button>`:'')+`<div class="so-grid">
+    <div class="so-left"><div class="card"><div class="card-head"><h4><span class="step-num">1</span>Who is it for?</h4></div><div class="card-body">${left}</div></div>
+    <div class="card"><div class="card-head"><h4><span class="step-num">3</span>${isRet?'Returning':'Signing out'} ${cartTotal?`<span class="badge">${cartTotal} item${cartTotal>1?'s':''}</span>`:''}</h4></div><div class="card-body cart">
+                ${so.cart.length?so.cart.map(c=>{const it=state.items.get(c.itemId),left=(state.stock[c.itemId]||0)-(isRet?-c.qty:c.qty);return `<div class="cart-row"><div class="name">${esc(itemLabel(it))}<small>${isRet?'Stock after return':'Left after this'}: ${left}${left<0?' · records show not enough in stock':''}</small></div><div class="qty"><button data-qty="${esc(c.itemId)}" data-d="-1">−</button><input data-qtyin="${esc(c.itemId)}" value="${c.qty}" inputmode="numeric"><button data-qty="${esc(c.itemId)}" data-d="1">+</button></div><button class="btn small danger" data-rm="${esc(c.itemId)}">Remove</button></div>`}).join(''):`<div class="cart-empty">Tap a size above to add it here.</div>`}
+        <div class="so-actions">
+          <div class="field"><label>Handed out by</label><input id="soAttendant" list="attendantList" value="${esc(attendant)}" placeholder="Your name"><datalist id="attendantList">${[...state.attendants].sort(cmp).map(a=>`<option value="${esc(a)}">`).join('')}</datalist></div>
+          <div class="field grow"><label>Note (optional)</label><input id="soNote" value="${esc(so.note)}" placeholder="e.g. replaced torn gloves"></div>
+          <button class="btn primary big" id="soSubmit" ${p&&so.cart.length?'':'disabled'}>${isRet?'Return to stock':'Sign out'}</button>
+        </div>
+        ${!p&&so.cart.length?'<div class="small muted" style="margin-top:8px">Choose the person in step 1 to finish.</div>':''}
+      
+      </div></div></div>
+    <div class="card"><div class="card-head"><h4><span class="step-num">2</span>What are they ${isRet?'returning':'taking'}?</h4><span class="small muted">Numbers under each size are what is left in stock</span></div><div class="card-body">
+      <input id="soItemSearch" class="search-big" placeholder="Search PPE (gloves, glasses, XL…)" value="${esc(so.itemSearch)}" autocomplete="off">
+      <div class="cat-chips"><button data-cat="" class="${so.cat?'':'on'}">All</button>${cats.map(c=>`<button data-cat="${esc(c)}" class="${so.cat===c?'on':''}">${esc(c)}</button>`).join('')}</div>
+      <div class="products">${products.length?products.map(g=>`<div class="product"><h6>${esc(g.name)}${g.unit!=='each'?`<small>per ${esc(g.unit)}</small>`:''}</h6><div class="sizes">${g.items.map(it=>{const q=state.stock[it.id]||0,st=stockStatus(it);return `<button class="size-btn ${st==='ok'?'':st==='low'?'low':'out'} ${inCart.has(it.id)?'in-cart':''}" data-add="${esc(it.id)}" title="${esc(itemLabel(it))}: ${q} in stock">${esc(it.size||'Take')}<small>${q} left</small></button>`}).join('')}</div></div>`).join(''):'<div class="empty">No PPE matches that search.</div>'}</div>
+    </div></div>
+  </div>`;
+}
+function personMatches(q){const n=norm(q),words=n.split(' ').filter(Boolean);return [...state.people.values()].filter(p=>p.active&&words.every(w=>norm(p.name+' '+p.crew).includes(w))).sort((a,b)=>{if(n){const as=norm(a.name).startsWith(n),bs=norm(b.name).startsWith(n);if(as!==bs)return as?-1:1}return cmp(a.name,b.name)}).slice(0,n?40:200)}
+function groupProducts(items){const m=new Map();for(const it of items){const k=it.category+'|'+it.name;if(!m.has(k))m.set(k,{name:it.name,category:it.category,unit:it.unit,order:it.order,items:[]});m.get(k).items.push(it)}const g=[...m.values()];g.forEach(x=>{x.items.sort((a,b)=>sizeCmp(a.size,b.size));x.order=Math.min(...x.items.map(i=>i.order))});return g.sort((a,b)=>a.order-b.order)}
+function cartAdd(id,d){const so=ui.so,c=so.cart.find(x=>x.itemId===id);if(c){c.qty=Math.max(0,c.qty+d);if(!c.qty)so.cart=so.cart.filter(x=>x!==c)}else if(d>0)so.cart.push({itemId:id,qty:d});render()}
+async function submitSignout(){
+  const so=ui.so,p=state.people.get(so.personId);if(!p||!so.cart.length)return;
+  const handedBy=($('soAttendant').value||'').trim();
+  if(!handedBy){toast('Type your name in “Handed out by” first.',null,true);$('soAttendant').focus();return}
+  try{store.set(ATTENDANT_KEY,handedBy)}catch{}
+  const isRet=so.mode==='return';
+  if(!isRet){const short=so.cart.filter(c=>(state.stock[c.itemId]||0)-c.qty<0);if(short.length&&!await confirmBox('Not enough in stock on record',`The records show fewer than this left of: <b>${esc(short.map(c=>itemLabel(state.items.get(c.itemId))).join(', '))}</b>.<br><br>If you really have it on the shelf, sign it out anyway. The stock will show below zero until the next stock count fixes it.`,'Sign out anyway'))return}
+  const [ev]=commit({type:isRet?'return':'issue',personId:p.id,personName:p.name,crew:p.crew,lines:so.cart.map(c=>({itemId:c.itemId,qty:c.qty})),note:($('soNote').value||'').trim(),handedBy});
+  const n=so.cart.reduce((a,c)=>a+c.qty,0);
+  ui.so={...ui.so,personId:'',search:'',itemSearch:'',cat:'',cart:[],note:'',hl:0};render();
+  toast(`${isRet?'Returned':'Signed out'} ${n} item${n>1?'s':''} ${isRet?'from':'to'} ${p.name}.`,{label:'Undo',fn:()=>voidTx(ev.id,'Undone straight after saving',true)});
+}
+async function voidTx(id,reason,skipAsk){
+  const t=state.txById.get(id);if(!t||t.voided)return;
+  if(!skipAsk&&!await confirmBox('Undo this record?',`This cancels the ${esc(TYPE_LABEL[t.type].toLowerCase())}${t.personName?' for <b>'+esc(t.personName)+'</b>':''} on ${fmtDateTime(t.at)} and puts the stock back the way it was:<br><br>${esc(linesText(t.lines))}<br><br>The record stays in History, crossed out, so there is a trail.`,'Undo it'))return;
+  commit({type:'void',targetId:id,reason,handedBy:store.get(ATTENDANT_KEY)||''});toast('Record undone. Stock is back.');
+}
+
+/* Staff & crews */
+function renderPeople(){
+  const q=norm(ui.peopleSearch),u30=Date.now()-30*DAY;
+  const stats=new Map();for(const t of liveTx(['issue'])){const s=stats.get(t.personId)||{n30:0,last:null,total:0};const n=t.lines.reduce((a,l)=>a+Number(l.qty),0);s.total+=n;if(new Date(t.at).getTime()>=u30)s.n30+=n;if(!s.last||t.at>s.last)s.last=t.at;stats.set(t.personId,s)}
+  let list=[...state.people.values()].filter(p=>(ui.showInactive||p.active)&&(!ui.peopleCrew||p.crew===ui.peopleCrew)&&(!q||q.split(' ').every(w=>norm(p.name+' '+p.crew).includes(w))));
+  const st=id=>stats.get(id)||{n30:0,last:null,total:0};
+  const sorts={name:(a,b)=>cmp(a.name,b.name),crew:(a,b)=>cmp(a.crew,b.crew)||cmp(a.name,b.name),most:(a,b)=>st(b.id).n30-st(a.id).n30||cmp(a.name,b.name),recent:(a,b)=>String(st(b.id).last||'').localeCompare(String(st(a.id).last||''))||cmp(a.name,b.name)};
+  list.sort(sorts[ui.peopleSort]||sorts.crew);
+  const crewCounts={};for(const p of state.people.values())if(p.active)crewCounts[p.crew]=(crewCounts[p.crew]||0)+1;
+  let rows='',lastCrew=null;
+  for(const p of list){
+    if(ui.peopleSort==='crew'&&p.crew!==lastCrew){lastCrew=p.crew;rows+=`<tr><th colspan="6" style="position:static;background:#f7fafb">${esc(p.crew||'No crew')} · ${crewCounts[p.crew]||0}</th></tr>`}
+    const s=st(p.id);
+    rows+=`<tr><td><button class="link" data-person="${esc(p.id)}">${esc(p.name)}</button></td><td>${esc(p.crew)}</td><td class="num">${s.n30||''}</td><td>${s.last?fmtDate(s.last):'<span class="muted">never</span>'}</td><td>${p.active?'<span class="badge ok">Active</span>':'<span class="badge off">Inactive</span>'}</td><td><button class="btn small" data-signout-for="${esc(p.id)}">Sign out PPE</button> <button class="btn small" data-edit-person="${esc(p.id)}">Edit</button></td></tr>`;
+  }
+  return head('Staff & crews',`${Object.values(crewCounts).reduce((a,b)=>a+b,0)} active people in ${state.crews.length} crews. Click a name to see everything they have signed out.`,
+    `<button class="btn" data-act="manage-crews">Manage crews</button><button class="btn primary" data-act="add-person">+ Add person</button>`)+
+  `<div class="filters"><div class="field grow"><label>Find</label><input id="peopleSearch" value="${esc(ui.peopleSearch)}" placeholder="Name or crew"></div>
+   <div class="field"><label>Crew</label><select id="peopleCrew"><option value="">All crews</option>${state.crews.map(c=>`<option ${c===ui.peopleCrew?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+   <div class="field"><label>Sort</label><select id="peopleSort" class="sort-select">${[['crew','Crew, then name'],['name','Name A–Z'],['most','Most PPE, last 30 days'],['recent','Latest sign-out first']].map(([v,l])=>`<option value="${v}" ${ui.peopleSort===v?'selected':''}>${l}</option>`).join('')}</select></div>
+   <label class="check"><input type="checkbox" id="showInactive" ${ui.showInactive?'checked':''}> Show inactive</label></div>
+   <div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>Crew</th><th class="num">Items, 30 days</th><th>Last sign-out</th><th>Status</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="6" class="empty">No one matches.</td></tr>'}</tbody></table></div>`;
+}
+function personDialog(pid,afterSave){
+  const p=pid?state.people.get(pid):null;
+  openModal(`<form id="personForm"><h3>${p?'Edit '+esc(p.name):'Add a person'}</h3><p class="modal-help">${p?'Changes apply from now on. Past sign-outs keep the name and crew they had at the time.':'They can sign out PPE as soon as you save.'}</p>
+    <div class="field"><label>Full name</label><input id="pfName" value="${esc(p?.name||'')}" required autocomplete="off"></div>
+    <div class="field"><label>Crew</label><input id="pfCrew" list="crewList" value="${esc(p?.crew||ui.peopleCrew||'')}" placeholder="Pick or type a new crew"><datalist id="crewList">${state.crews.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
+    ${p?`<label class="check"><input type="checkbox" id="pfActive" ${p.active?'checked':''}> Active (shows up when signing out PPE)</label>`:''}
+    <p class="modal-error" id="pfError" hidden></p>
+    <div class="modal-actions"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn primary">Save</button></div></form>`);
+  $('pfName').focus();
+  $('personForm').onsubmit=ev=>{ev.preventDefault();const name=$('pfName').value.replace(/\s+/g,' ').trim(),crew=$('pfCrew').value.replace(/\s+/g,' ').trim();
+    const err=m=>{$('pfError').textContent=m;$('pfError').hidden=false};
+    if(!name)return err('Type their name.');if(!crew)return err('Pick a crew, or type a new one.');
+    const dup=[...state.people.values()].find(x=>x.id!==pid&&norm(x.name)===norm(name));if(dup)return err(`${dup.name} is already on the roster${dup.active?'':' (inactive — tick “Show inactive” to find them)'} in ${dup.crew}.`);
+    const crewName=state.crews.find(c=>norm(c)===norm(crew))||crew;let newId=pid;
+    if(p){const ch={type:'person.edit',personId:pid};if(name!==p.name)ch.name=name;if(crewName!==p.crew)ch.crew=crewName;const act=$('pfActive').checked;if(act!==p.active)ch.active=act;if(Object.keys(ch).length>2)commit(ch)}
+    else{newId=uid('p');commit({type:'person.add',person:{id:newId,name,crew:crewName}})}
+    closeModal();toast(p?'Saved.':`${name} added to ${crewName}.`);if(afterSave)afterSave(newId)};
+}
+function personProfile(pid){
+  const p=state.people.get(pid);if(!p)return;const txs=personTx(pid).slice().reverse();
+  const totals={};txs.filter(t=>!t.voided).forEach(t=>t.lines.forEach(l=>{totals[l.itemId]=(totals[l.itemId]||0)+(t.type==='issue'?1:-1)*l.qty}));
+  const tot=Object.entries(totals).filter(([,v])=>v).sort((a,b)=>b[1]-a[1]);
+  openModal(`<div class="modal-inner"><h3>${esc(p.name)}</h3><p class="modal-help">${esc(p.crew)} · ${p.active?'Active':'Inactive'}</p>
+    <div><b>Totals, all time</b><div class="small" style="margin-top:6px">${tot.length?tot.map(([id,v])=>`<span class="badge" style="margin:0 6px 6px 0">${v} × ${esc(itemLabel(state.items.get(id)))}</span>`).join(''):'<span class="muted">Nothing signed out yet.</span>'}</div></div>
+    <div class="table-wrap" style="max-height:46vh"><table class="data-table"><thead><tr><th>When</th><th>Type</th><th>Items</th><th>Handed out by</th><th></th></tr></thead><tbody>${txs.length?txs.map(t=>`<tr class="${t.voided?'voided':''}"><td>${fmtDateTime(t.at)}</td><td class="keep"><span class="badge t-${t.type}">${TYPE_LABEL[t.type]}</span>${t.voided?' <span class="badge off">Undone</span>':''}</td><td class="wrap">${esc(linesText(t.lines))}${t.note?`<div class="small muted">${esc(t.note)}</div>`:''}</td><td>${esc(t.handedBy)}</td><td class="keep">${t.voided?'':`<button class="btn small" data-void="${esc(t.id)}">Undo</button>`}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">No records.</td></tr>'}</tbody></table></div>
+    <div class="modal-actions"><button class="btn" data-edit-person="${esc(p.id)}">Edit person</button><span class="modal-spacer"></span><button class="btn" data-close>Close</button><button class="btn primary" data-signout-for="${esc(p.id)}">Sign out PPE</button></div></div>`,true);
+}
+function crewsDialog(){
+  const counts={};for(const p of state.people.values())if(p.active)counts[p.crew]=(counts[p.crew]||0)+1;
+  openModal(`<div class="modal-inner"><h3>Manage crews</h3><p class="modal-help">Renaming a crew moves everyone in it. A crew can only be removed once nobody active is in it.</p>
+    <div class="table-wrap" style="max-height:50vh"><table class="data-table"><thead><tr><th>Crew</th><th class="num">People</th><th></th></tr></thead><tbody>${state.crews.map(c=>`<tr><td>${esc(c)}</td><td class="num">${counts[c]||0}</td><td style="text-align:right"><button class="btn small" data-crew-rename="${esc(c)}">Rename</button> ${counts[c]?'':`<button class="btn small danger" data-crew-remove="${esc(c)}">Remove</button>`}</td></tr>`).join('')}</tbody></table></div>
+    <form id="crewAddForm" class="inline" style="padding:0;flex-direction:row;display:flex;gap:8px"><input id="newCrewName" class="search-big" style="font-size:14px;padding:9px 10px" placeholder="New crew name"><button class="btn primary" type="submit">Add crew</button></form>
+    <p class="modal-error" id="crewError" hidden></p>
+    <div class="modal-actions"><button class="btn" data-close>Done</button></div></div>`);
+  $('crewAddForm').onsubmit=ev=>{ev.preventDefault();const n=$('newCrewName').value.replace(/\s+/g,' ').trim();if(!n)return;if(state.crews.some(c=>norm(c)===norm(n))){$('crewError').textContent=`There is already a crew called ${n}.`;$('crewError').hidden=false;return}commit({type:'crew.add',name:n});crewsDialog()};
+}
+async function renameCrew(c){const to=await promptBox('Rename crew',`New name for ${esc(c)}. Everyone in it moves with it.`,c);if(!to||to.trim()===c)return;commit({type:'crew.rename',from:c,to:to.replace(/\s+/g,' ').trim()});crewsDialog()}
+
+/* Inventory */
+function renderInventory(){
+  if(ui.invSheet)return renderSheet();
+  const q=norm(ui.invSearch),u=usage(30);
+  let items=[...state.items.values()].filter(i=>(ui.invStatus==='hidden'?!i.active:i.active)&&(!ui.invCat||i.category===ui.invCat)&&(!q||norm(itemLabel(i)+' '+i.category).includes(q)));
+  if(ui.invStatus==='low')items=items.filter(i=>stockStatus(i)!=='ok');if(ui.invStatus==='out')items=items.filter(i=>['out','neg'].includes(stockStatus(i)));
+  const sorts={order:(a,b)=>a.order-b.order,name:(a,b)=>cmp(a.name,b.name)||sizeCmp(a.size,b.size),cat:(a,b)=>cmp(a.category,b.category)||a.order-b.order,lowest:(a,b)=>(state.stock[a.id]||0)-(state.stock[b.id]||0),most:(a,b)=>(u[b.id]||0)-(u[a.id]||0)};
+  items.sort(sorts[ui.invSort]||sorts.order);
+  const cats=[...new Set([...state.items.values()].map(i=>i.category))].sort(cmp);
+  const total=items.reduce((a,i)=>a+Math.max(0,state.stock[i.id]||0),0);
+  const lastCount=liveTx(['count','seed']).slice(-1)[0];
+  return head('Inventory',`What is on the shelf right now. Sign-outs take stock off, returns and deliveries put it back, and a stock count resets it to what you counted.${lastCount?` Last count: ${fmtDate(lastCount.at)}.`:''}`,
+    `<button class="btn" data-sheet="receive">Receive a delivery</button><button class="btn" data-sheet="count">Do a stock count</button><button class="btn" data-sheet="levels">Set low-stock levels</button><button class="btn primary" data-act="add-item">+ Add item</button>`)+
+  `<div class="filters"><div class="field grow"><label>Find</label><input id="invSearch" value="${esc(ui.invSearch)}" placeholder="Item or size"></div>
+   <div class="field"><label>Category</label><select id="invCat"><option value="">All</option>${cats.map(c=>`<option ${c===ui.invCat?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+   <div class="field"><label>Show</label><select id="invStatus">${[['','Everything in use'],['low','Low or out'],['out','Out only'],['hidden','Hidden items']].map(([v,l])=>`<option value="${v}" ${ui.invStatus===v?'selected':''}>${l}</option>`).join('')}</select></div>
+   <div class="field"><label>Sort</label><select id="invSort" class="sort-select">${[['order','Count sheet order'],['cat','Category'],['name','Name A–Z'],['lowest','Lowest stock first'],['most','Most used, 30 days']].map(([v,l])=>`<option value="${v}" ${ui.invSort===v?'selected':''}>${l}</option>`).join('')}</select></div></div>
+   <div class="table-wrap"><table class="data-table"><thead><tr><th>Category</th><th>Item</th><th>Size / type</th><th class="num">On hand</th><th class="num">Low at</th><th>Status</th><th class="num">Used, 30 days</th><th></th></tr></thead><tbody>
+   ${items.map(i=>`<tr><td>${esc(i.category)}</td><td><b>${esc(i.name)}</b>${i.unit!=='each'?` <span class="muted small">(${esc(i.unit)})</span>`:''}</td><td>${esc(i.size)}</td><td class="num"><b>${state.stock[i.id]||0}</b></td><td class="num">${i.low}</td><td>${statusBadge(i)}</td><td class="num">${u[i.id]||''}</td><td><button class="btn small" data-edit-item="${esc(i.id)}">Edit</button></td></tr>`).join('')||'<tr><td colspan="8" class="empty">No items match.</td></tr>'}
+   </tbody></table></div><div class="statusbar">${items.length} items shown · ${total} units on hand</div>`;
+}
+const SHEETS={
+  receive:{title:'Receive a delivery',help:'Type how many of each item arrived. Leave the rest blank. Only items you fill in are added to stock.',col:'Received',save:'Add to stock'},
+  count:{title:'Stock count',help:'Type what is actually on the shelf. Only items you fill in are changed; blank ones keep their current number. Saving sets each filled-in item to exactly the number you counted.',col:'Counted',save:'Save count'},
+  levels:{title:'Low-stock levels',help:'An item shows as Low, and goes on the reorder report, once its stock is at or under this number.',col:'Low at',save:'Save levels'}};
+function renderSheet(){
+  const sh=SHEETS[ui.invSheet],v=ui.sheetValues,q=norm(ui.invSearch);
+  const items=[...state.items.values()].filter(i=>i.active&&(!q||norm(itemLabel(i)+' '+i.category).includes(q))).sort((a,b)=>a.order-b.order);
+  const filled=Object.values(v).filter(x=>x!=='').length;
+  return head(sh.title,esc(sh.help),`<button class="btn" data-sheet-cancel>Cancel</button><button class="btn primary" data-sheet-save ${filled?'':'disabled'}>${sh.save}${filled?' ('+filled+')':''}</button>`)+
+  `<div class="filters"><div class="field grow"><label>Find</label><input id="invSearch" value="${esc(ui.invSearch)}" placeholder="Item or size"></div>
+  ${ui.invSheet!=='levels'?`<div class="field"><label>${ui.invSheet==='receive'?'Supplier / PO / note':'Note'}</label><input id="sheetNote" value="${esc(ui.sheetNote||'')}" placeholder="optional"></div>`:''}
+  ${ui.invSheet==='count'?`<div class="field"><label>Counted by</label><input id="sheetBy" value="${esc(ui.sheetBy??store.get(ATTENDANT_KEY)??'')}" placeholder="Your name"></div>`:''}</div>
+  <div class="table-wrap"><table class="data-table"><thead><tr><th>Category</th><th>Item</th><th>Size / type</th><th class="num">On record now</th><th class="num">${sh.col}</th>${ui.invSheet==='levels'?'':'<th class="num">Will become</th>'}</tr></thead><tbody>
+  ${items.map(i=>{const cur=state.stock[i.id]||0,val=v[i.id]??'',n=Number(val);const after=val===''?'':ui.invSheet==='receive'?cur+n:n;const diff=ui.invSheet==='count'&&val!==''?n-cur:0;
+    return `<tr><td>${esc(i.category)}</td><td><b>${esc(i.name)}</b></td><td>${esc(i.size)}</td><td class="num">${ui.invSheet==='levels'?i.low:cur}</td><td class="num"><input class="cell-input ${val!==''?'changed':''}" data-sheet-in="${esc(i.id)}" value="${esc(val)}" inputmode="numeric" placeholder="${ui.invSheet==='levels'?i.low:''}"></td>${ui.invSheet==='levels'?'':`<td class="num" data-after="${esc(i.id)}">${after===''?'':`<b>${after}</b>${diff?` <span class="small" style="color:${diff<0?'#b33a3a':'#207a53'}">(${diff>0?'+':''}${diff})</span>`:''}`}</td>`}</tr>`}).join('')}
+  </tbody></table></div>`;
+}
+function sheetInput(el){
+  const id=el.dataset.sheetIn,raw=el.value.trim();
+  if(raw===''){delete ui.sheetValues[id];el.classList.remove('changed')}
+  else{const n=Number(raw);if(!Number.isFinite(n)||n<0||!Number.isInteger(n)){el.style.borderColor='#b33a3a';return}el.style.borderColor='';ui.sheetValues[id]=String(n);el.classList.add('changed')}
+  const cell=document.querySelector(`[data-after="${CSS.escape(id)}"]`);
+  if(cell){const cur=state.stock[id]||0,val=ui.sheetValues[id];if(val==null)cell.innerHTML='';else{const n=Number(val),after=ui.invSheet==='receive'?cur+n:n,diff=n-cur;cell.innerHTML=`<b>${after}</b>`+(ui.invSheet==='count'&&diff?` <span class="small" style="color:${diff<0?'#b33a3a':'#207a53'}">(${diff>0?'+':''}${diff})</span>`:'')}}
+  const filled=Object.keys(ui.sheetValues).length,b=document.querySelector('[data-sheet-save]');if(b){b.disabled=!filled;b.textContent=SHEETS[ui.invSheet].save+(filled?' ('+filled+')':'')}
+}
+async function saveSheet(){
+  const entries=Object.entries(ui.sheetValues).filter(([id,v])=>v!==''&&state.items.has(id));if(!entries.length)return;
+  const note=($('sheetNote')?.value||'').trim();
+  if(ui.invSheet==='receive'){const lines=entries.map(([itemId,v])=>({itemId,qty:Number(v)})).filter(l=>l.qty>0);if(!lines.length)return;commit({type:'receive',lines,note,handedBy:store.get(ATTENDANT_KEY)||''});toast(`Added ${lines.reduce((a,l)=>a+l.qty,0)} units to stock.`)}
+  else if(ui.invSheet==='count'){const by=($('sheetBy')?.value||'').trim();if(!by){toast('Type who counted in “Counted by”.',null,true);return}
+    if(!await confirmBox('Save this stock count?',`${entries.length} item${entries.length>1?'s':''} will be set to exactly the number you counted. Items you left blank keep their current number.`,'Save count'))return;
+    commit({type:'count',lines:entries.map(([itemId,v])=>({itemId,qty:Number(v)})),note,handedBy:by});toast('Stock count saved.')}
+  else{commit({type:'item.levels',levels:Object.fromEntries(entries.map(([id,v])=>[id,Number(v)]))});toast('Low-stock levels saved.')}
+  ui.invSheet='';ui.sheetValues={};ui.sheetNote='';ui.sheetBy=null;render();
+}
+function itemDialog(id){
+  const it=id?state.items.get(id):null,cats=[...new Set([...state.items.values()].map(i=>i.category))].sort(cmp),names=[...new Set([...state.items.values()].map(i=>i.name))].sort(cmp);
+  openModal(`<form id="itemForm"><h3>${it?'Edit '+esc(itemLabel(it)):'Add a PPE item'}</h3><p class="modal-help">${it?'To change how many are on hand, use Receive a delivery or Do a stock count, so there is a record of it.':'Add one row per size. Items with the same name are shown together when signing out, with a button for each size.'}</p>
+    <div class="two-col"><div class="field"><label>Item name</label><input id="ifName" list="itemNames" value="${esc(it?.name||'')}" placeholder="e.g. Gloves, Summer" required><datalist id="itemNames">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>
+    <div class="field"><label>Size / type</label><input id="ifSize" value="${esc(it?.size||'')}" placeholder="e.g. XL (blank if none)"></div></div>
+    <div class="two-col"><div class="field"><label>Category</label><input id="ifCat" list="itemCats" value="${esc(it?.category||'')}" placeholder="e.g. Hands"><datalist id="itemCats">${cats.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>
+    <div class="field"><label>Counted in</label><select id="ifUnit">${['each','box','pair'].map(u=>`<option value="${u}" ${(it?.unit||'each')===u?'selected':''}>${u==='each'?'Each (single items)':u==='box'?'Boxes':'Pairs'}</option>`).join('')}</select></div></div>
+    <div class="two-col"><div class="field"><label>Low-stock level</label><input id="ifLow" inputmode="numeric" value="${it?it.low:DEFAULT_LOW}"></div>
+    ${it?`<label class="check" style="align-self:end"><input type="checkbox" id="ifActive" ${it.active?'checked':''}> In use (uncheck to hide it)</label>`:`<div class="field"><label>On hand now</label><input id="ifQty" inputmode="numeric" value="0"></div>`}</div>
+    <p class="modal-error" id="ifError" hidden></p>
+    <div class="modal-actions"><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn primary">Save</button></div></form>`);
+  $('ifName').focus();
+  $('itemForm').onsubmit=ev=>{ev.preventDefault();const err=m=>{$('ifError').textContent=m;$('ifError').hidden=false};
+    const name=$('ifName').value.replace(/\s+/g,' ').trim(),size=$('ifSize').value.replace(/\s+/g,' ').trim(),category=$('ifCat').value.replace(/\s+/g,' ').trim()||'Other',unit=$('ifUnit').value,low=Number($('ifLow').value);
+    if(!name)return err('Type the item name.');if(!Number.isInteger(low)||low<0)return err('Low-stock level must be a whole number, 0 or more.');
+    const dup=[...state.items.values()].find(x=>x.id!==id&&norm(x.name)===norm(name)&&norm(x.size)===norm(size));if(dup)return err(`${itemLabel(dup)} already exists${dup.active?'':' (hidden — pick “Hidden items” under Show to find it)'}.`);
+    if(it){const ch={type:'item.edit',itemId:id};if(name!==it.name)ch.name=name;if(size!==it.size)ch.size=size;if(category!==it.category)ch.category=category;if(unit!==it.unit)ch.unit=unit;if(low!==it.low)ch.low=low;const act=$('ifActive').checked;if(act!==it.active)ch.active=act;if(Object.keys(ch).length>2)commit(ch)}
+    else{const qty=Number($('ifQty').value||0);if(!Number.isInteger(qty)||qty<0)return err('On hand must be a whole number, 0 or more.');commit({type:'item.add',item:{id:uid('i'),name,size,category,unit,low},qty})}
+    closeModal();toast('Saved.')};
+}
+
+/* Reorder */
+function renderReorder(){
+  const list=reorderList().sort((a,b)=>cmp(a.it.category,b.it.category)||a.it.order-b.it.order);
+  return head('Reorder report',`Every item at or under its low-stock level. <b>Suggested order</b> tops each item up to twice its low-stock level, or to a month of use if that is more. Change the levels under Inventory › Set low-stock levels. Made ${fmtDateTime(new Date().toISOString())}.`,
+    `<button class="btn" data-act="reorder-csv">Download for Excel</button>${APP_MODE==='phone'?'':'<button class="btn primary" onclick="window.print()">Print</button>'}`)+
+  (list.length?`<div class="table-wrap"><table class="data-table"><thead><tr><th>Category</th><th>Item</th><th>Size / type</th><th class="num">On hand</th><th class="num">Low at</th><th class="num">Used, 30 days</th><th class="num">Suggested order</th><th>Status</th></tr></thead><tbody>
+  ${list.map(r=>`<tr><td>${esc(r.it.category)}</td><td><b>${esc(r.it.name)}</b></td><td>${esc(r.it.size)}</td><td class="num">${r.on}</td><td class="num">${r.it.low}</td><td class="num">${r.used||''}</td><td class="num"><b>${r.suggest}</b>${unitWord(r.it,r.suggest)}</td><td>${statusBadge(r.it)}</td></tr>`).join('')}
+  </tbody></table></div><div class="statusbar">${list.length} items to reorder</div>`:'<div class="card"><div class="empty">Nothing needs reordering. Every item is above its low-stock level.</div></div>');
+}
+
+/* History */
+function txItemsCell(t){
+  const text=t.type==='count'?t.lines.map(l=>`${itemLabel(state.items.get(l.itemId))}: ${l.before} → ${l.qty}`).join(', '):linesText(t.lines);
+  if(t.lines.length<=6)return esc(text);
+  const units=t.lines.reduce((a,l)=>a+Number(l.qty),0);
+  return `<details><summary>${t.lines.length} items${t.type==='count'?' counted':''} · ${units} units</summary><div class="small" style="margin-top:6px">${esc(text)}</div></details>`;
+}
+function histRows(){
+  const q=norm(ui.histSearch),from=ui.histFrom?new Date(ui.histFrom+'T00:00:00').getTime():0,to=ui.histTo?new Date(ui.histTo+'T23:59:59').getTime():Infinity;
+  return state.tx.filter(t=>{const ms=new Date(t.at).getTime();if(ms<from||ms>to)return false;
+    if(ui.histType==='undone'){if(!t.voided)return false}else if(ui.histType&&t.type!==ui.histType)return false;
+    if(q&&!q.split(' ').every(w=>norm([t.personName,t.crew,t.note,t.handedBy,t.by,linesText(t.lines)].join(' ')).includes(w)))return false;return true}).slice().reverse();
+}
+function renderHistory(){
+  const rows=histRows(),shown=rows.slice(0,500);
+  return head('History','Every sign-out, return, delivery and stock count, newest first. Nothing is ever deleted: an undone record stays here crossed out.',`<button class="btn" data-act="history-csv">Download for Excel</button>`)+
+  `<div class="filters"><div class="field grow"><label>Find</label><input id="histSearch" value="${esc(ui.histSearch)}" placeholder="Person, crew, item, note…"></div>
+   <div class="field"><label>Type</label><select id="histType">${[['','Everything'],['issue','Sign-outs'],['return','Returns'],['receive','Deliveries'],['count','Stock counts'],['undone','Undone records']].map(([v,l])=>`<option value="${v}" ${ui.histType===v?'selected':''}>${l}</option>`).join('')}</select></div>
+   <div class="field"><label>From</label><input type="date" id="histFrom" value="${esc(ui.histFrom)}"></div><div class="field"><label>To</label><input type="date" id="histTo" value="${esc(ui.histTo)}"></div></div>
+  <div class="table-wrap"><table class="data-table"><thead><tr><th>When</th><th>Type</th><th>Person</th><th>Crew</th><th>Items</th><th>By</th><th>Note</th><th></th></tr></thead><tbody>
+  ${shown.map(t=>`<tr class="${t.voided?'voided':''}"><td>${fmtDateTime(t.at)}${t.pending?' <span class="badge low">saving</span>':''}</td><td class="keep"><span class="badge t-${t.type}">${TYPE_LABEL[t.type]}</span>${t.voided?` <span class="badge off" title="${esc('Undone '+fmtDateTime(t.voided.at)+' by '+(t.voided.handedBy||t.voided.by)+(t.voided.reason?' · '+t.voided.reason:''))}">Undone</span>`:''}</td><td>${t.personId?`<button class="link" data-person="${esc(t.personId)}">${esc(t.personName)}</button>`:''}</td><td>${esc(t.crew||'')}</td><td class="wrap" style="min-width:260px">${txItemsCell(t)}</td><td title="${esc(t.by)}">${esc(t.handedBy||t.by||'')}</td><td class="wrap">${esc(t.note)}</td><td class="keep">${!t.voided&&['issue','return','receive'].includes(t.type)?`<button class="btn small" data-void="${esc(t.id)}">Undo</button>`:''}</td></tr>`).join('')||'<tr><td colspan="8" class="empty">No records match.</td></tr>'}
+  </tbody></table></div><div class="statusbar">${rows.length} records${rows.length>500?' · showing the newest 500 (download for Excel to see all)':''}</div>`;
+}
+
+/* ---------- downloads ---------- */
+function csvCell(v){v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+async function download(name,text,type){
+  if(APP_MODE==='phone'){
+    let dl=null;try{dl=await window.claude.use('downloads')}catch{}
+    if(!dl){toast('Saving files is not available here.',null,true);return}
+    try{await dl.save({filename:name,data:text})}catch(err){if(err&&err.code!=='declined')toast('The file was not saved: '+(err.message||err.code),null,true)}
+    return;
+  }const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function downloadCsv(name,rows){download(name,'﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv')}
+function historyCsv(){const rows=[['Date','Time','Type','Person','Crew','Category','Item','Size','Quantity','Stock before (counts)','Handed out / counted by','Windows user','Note','Undone']];
+  for(const t of histRows())for(const l of t.lines){const it=state.items.get(l.itemId)||{};rows.push([dayKey(t.at),fmtTime(t.at),TYPE_LABEL[t.type],t.personName||'',t.crew||'',it.category||'',it.name||'',it.size||'',l.qty,t.type==='count'?l.before:'',t.handedBy||'',t.by||'',t.note||'',t.voided?'Yes':''])}
+  downloadCsv('PPE History '+dayKey(new Date())+'.csv',rows)}
+function reorderCsv(){const rows=[['Category','Item','Size / type','On hand','Low at','Used last 30 days','Suggested order','Unit']];reorderList().forEach(r=>rows.push([r.it.category,r.it.name,r.it.size,r.on,r.it.low,r.used,r.suggest,r.it.unit]));downloadCsv('PPE Reorder '+dayKey(new Date())+'.csv',rows)}
+async function backup(){
+  const text=confirmed.concat(pending.map(e=>({seq:null,at:e.t,by:actor,e}))).map(x=>JSON.stringify(x)).join('\n')+'\n';
+  if(APP_MODE==='offline'){
+    const name='PPE Tracker backup '+dayKey(new Date())+'.json';
+    try{const f=new File([text],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});store.set(BACKUP_KEY,new Date().toISOString());updateStatus();render();toast('Backup saved.');return}}catch(err){if(err&&err.name==='AbortError')return}
+    await download(name,text,'application/json');store.set(BACKUP_KEY,new Date().toISOString());updateStatus();render();return;
+  }
+  download('PPE Tracker backup '+dayKey(new Date())+(APP_MODE==='phone'?'.json':'.jsonl'),confirmed.concat(pending.map(e=>({seq:null,at:e.t,by:actor,e}))).map(x=>JSON.stringify(x)).join('\n')+'\n','application/json')}
+
+/* ---------- dialogs and messages ---------- */
+function openModal(html,wide){const m=$('modal');$('modalBody').innerHTML=html;m.classList.toggle('wide',!!wide);if(!m.open)m.showModal()}
+function closeModal(){const m=$('modal');if(m.open)m.close();$('modalBody').innerHTML=''}
+function confirmBox(title,html,yes){return new Promise(res=>{openModal(`<div class="modal-inner"><h3>${esc(title)}</h3><div style="font-size:14px;line-height:1.5">${html}</div><div class="modal-actions"><button class="btn" id="cbNo">Cancel</button><button class="btn primary" id="cbYes">${esc(yes)}</button></div></div>`);
+  const done=v=>{$('modal').onclose=null;closeModal();res(v)};$('cbYes').onclick=()=>done(true);$('cbNo').onclick=()=>done(false);$('modal').onclose=()=>{$('modal').onclose=null;res(false)};$('cbYes').focus()})}
+function promptBox(title,html,value){return new Promise(res=>{openModal(`<form id="pbForm"><h3>${esc(title)}</h3><p class="modal-help">${html}</p><div class="field"><input id="pbIn" value="${esc(value||'')}"></div><div class="modal-actions"><button type="button" class="btn" id="pbNo">Cancel</button><button class="btn primary" type="submit">Save</button></div></form>`);
+  const done=v=>{$('modal').onclose=null;closeModal();res(v)};$('pbForm').onsubmit=e=>{e.preventDefault();done($('pbIn').value)};$('pbNo').onclick=()=>done(null);$('modal').onclose=()=>{$('modal').onclose=null;res(null)};$('pbIn').select()})}
+let toastTimer=null,hiddenAt=0;
+function toast(msg,action,bad){clearTimeout(toastTimer);const h=$('toastHost');h.innerHTML=`<div class="toast ${bad?'bad':''}"><span>${esc(msg)}</span>${action?`<button id="toastAct">${esc(action.label)}</button>`:''}</div>`;if(action)$('toastAct').onclick=()=>{h.innerHTML='';action.fn()};toastTimer=setTimeout(()=>h.innerHTML='',action?9000:4000)}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async ev=>{
+  const b=ev.target.closest('button,[data-go]');if(!b)return;const d=b.dataset;
+  if(b.closest('#nav')&&d.page)return setPage(d.page);
+  if(d.go)return setPage(d.go);
+  if(d.goInv!=null){ui.invStatus=d.goInv;ui.invSheet='';return setPage('inventory')}
+  if(d.close!=null)return closeModal();
+  if(d.person){return personProfile(d.person)}
+  if(d.signoutFor){closeModal();ui.so.personId=d.signoutFor;ui.so.mode='issue';return setPage('signout')}
+  if(d.editPerson){return personDialog(d.editPerson)}
+  if(d.void){closeModal();return voidTx(d.void,'Undone from History')}
+  if(d.pick){ui.so.personId=d.pick;ui.so.search='';render();$('soItemSearch')?.focus();return}
+  if(d.somode){ui.so.mode=d.somode;return render()}
+  if(d.cat!=null){ui.so.cat=d.cat;return render()}
+  if(d.add){return cartAdd(d.add,1)}
+  if(d.qty){return cartAdd(d.qty,Number(d.d))}
+  if(d.rm){ui.so.cart=ui.so.cart.filter(c=>c.itemId!==d.rm);return render()}
+  if(d.sheet){ui.invSheet=d.sheet;ui.sheetValues={};ui.invSearch='';return render()}
+  if(d.sheetCancel!=null){if(Object.keys(ui.sheetValues).length&&!await confirmBox('Discard what you typed?','Nothing you typed on this sheet has been saved.','Discard'))return;ui.invSheet='';ui.sheetValues={};return render()}
+  if(d.sheetSave!=null)return saveSheet();
+  if(d.editItem)return itemDialog(d.editItem);
+  if(d.crewRename)return renameCrew(d.crewRename);
+  if(d.crewRemove){commit({type:'crew.remove',name:d.crewRemove});return crewsDialog()}
+  if(b.id==='soSubmit')return submitSignout();
+  switch(d.act){
+    case 'backup':return backup();
+    case 'cart-jump':document.querySelector('.cart')?.scrollIntoView({behavior:'smooth',block:'start'});return;
+    case 'so-change':ui.so.personId='';render();$('soPersonSearch')?.focus();return;
+    case 'add-person-so':return personDialog(null,id=>{ui.so.personId=id;ui.so.search='';render()});
+    case 'add-person':return personDialog(null);
+    case 'manage-crews':return crewsDialog();
+    case 'add-item':return itemDialog(null);
+    case 'history-csv':return historyCsv();
+    case 'reorder-csv':return reorderCsv();
+  }
+});
+document.addEventListener('input',ev=>{
+  const t=ev.target,id=t.id;
+  if(t.dataset.sheetIn)return sheetInput(t);
+  if(t.dataset.qtyin){const c=ui.so.cart.find(x=>x.itemId===t.dataset.qtyin),n=parseInt(t.value,10);if(c&&n>0){c.qty=n;const row=t.closest('.cart-row');}return}
+  const map={soPersonSearch:v=>{ui.so.search=v;ui.so.hl=0},soItemSearch:v=>ui.so.itemSearch=v,peopleSearch:v=>ui.peopleSearch=v,invSearch:v=>ui.invSearch=v,histSearch:v=>ui.histSearch=v};
+  if(map[id]){map[id](t.value);render();return}
+  if(id==='soNote')ui.so.note=t.value;if(id==='sheetNote')ui.sheetNote=t.value;if(id==='sheetBy')ui.sheetBy=t.value;
+});
+document.addEventListener('change',ev=>{
+  const t=ev.target,id=t.id;
+  if(t.dataset.qtyin){return render()}
+  const map={peopleCrew:v=>ui.peopleCrew=v,peopleSort:v=>ui.peopleSort=v,showInactive:()=>ui.showInactive=t.checked,invCat:v=>ui.invCat=v,invStatus:v=>ui.invStatus=v,invSort:v=>ui.invSort=v,histType:v=>ui.histType=v,histFrom:v=>ui.histFrom=v,histTo:v=>ui.histTo=v};
+  if(map[id]){map[id](t.value);render()}
+});
+document.addEventListener('keydown',ev=>{
+  const t=ev.target;
+  if(t.id==='soPersonSearch'){const res=personMatches(ui.so.search);
+    if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();ui.so.hl=Math.max(0,Math.min(res.length-1,ui.so.hl+(ev.key==='ArrowDown'?1:-1)));render();document.querySelector('#soPersonResults .hl')?.scrollIntoView({block:'nearest'})}
+    if(ev.key==='Enter'&&res[ui.so.hl]){ev.preventDefault();ui.so.personId=res[ui.so.hl].id;ui.so.search='';render();$('soItemSearch')?.focus()}}
+  if(t.dataset&&t.dataset.sheetIn&&(ev.key==='Enter'||ev.key==='ArrowDown'||ev.key==='ArrowUp')){ev.preventDefault();const all=[...document.querySelectorAll('[data-sheet-in]')],i=all.indexOf(t),n=all[i+(ev.key==='ArrowUp'?-1:1)];if(n){n.focus();n.select()}}
+});
+$('menuBtn').onclick=()=>$('sidebar').classList.toggle('open');
+$('refreshBtn').onclick=async()=>{try{if(mode==='shared'){await pull(true);await flush()}refreshState();render();toast('Up to date.')}catch(err){syncError=err.message;toast('Could not reach the shared data: '+err.message,null,true)}updateStatus()};
+$('backupBtn').onclick=backup;
+$('lockBtn').onclick=lockDialog;
+$('restoreBtn').onclick=()=>$('restoreFile').click();
+$('restoreFile').onchange=async ev=>{
+  const f=ev.target.files[0];ev.target.value='';if(!f)return;
+  let list=[];try{const text=(await f.text()).trim();
+    if(text.startsWith('['))list=JSON.parse(text);else list=text.split('\n').filter(l=>l.trim()).map(l=>{try{return JSON.parse(l)}catch{return null}}).filter(Boolean);
+    list=list.map(x=>x&&x.e?x:(x&&x.id&&x.type?{at:x.t,by:'',e:x}:null)).filter(x=>x&&x.e&&x.e.id&&x.e.type)}catch{list=[]}
+  if(!list.length||!list.some(x=>x.e.type==='seed')){toast('That file is not a PPE Tracker backup.',null,true);return}
+  if(!await confirmBox('Replace the records on this phone?',`The backup has ${list.length} records. Everything on this phone now is replaced by it. Back up first if you are not sure.`,'Replace'))return;
+  confirmed=list.map((x,i)=>({seq:i+1,at:x.at||x.e.t,by:x.by||'',e:x.e}));pending=[];savePending();
+  store.set(LOCAL_LOG_KEY,JSON.stringify(confirmed));revision=confirmed.length;refreshState();render();updateStatus();toast('Backup loaded.');
+};
+window.addEventListener('focus',poll);
+window.addEventListener('beforeunload',ev=>{if(pending.length){ev.preventDefault();ev.returnValue=''}});
+
+/* ---------- start ---------- */
+(async function start(){
+  $('buildLabel').textContent=VERSION;
+  if(APP_MODE==='offline'){
+    $('restoreBtn').hidden=false;$('lockBtn').hidden=false;$('refreshBtn').hidden=true;
+    await showLock();
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(store.get(LOCK_KEY)&&hiddenAt&&Date.now()-hiddenAt>5*60000)showLock()});
+    try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}
+    if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
+  await connect();
+  refreshState();
+  if(APP_MODE!=='phone'&&!state.seeded&&!confirmed.some(x=>x.e&&x.e.type==='seed')&&!pending.some(e=>e.type==='seed')){
+    commit({type:'seed',source:SEED.source,crews:SEED.crews,people:SEED.people,items:SEED.items});
+  }
+  await flush();refreshState();started=true;render();updateStatus();
+  setInterval(poll,4000);
+  setInterval(()=>{if(pending.length)flush()},15000);
+})();
+</script>
+</body>
+</html>
